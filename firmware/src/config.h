@@ -24,6 +24,7 @@
 
 // ---- Comportamiento ----
 #define MAX_PESOS_SANE 500          // tope de cordura de un solo crédito
+#define CREDIT_TTL_S 300            // un crédito más viejo ya no se entrega (igual que CREDIT_TTL_MS del servidor)
 #define PAID_SCREEN_MS 10000        // cuánto se muestra "Pago recibido"
 #define BOOT_MIN_MS 8000  // duración mínima del encendido
 #define BOOT_TIMEOUT_MS 25000  // tope de la pantalla de encendido

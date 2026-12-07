@@ -152,11 +152,11 @@ const char* Net::status() {
   return "Esperando configuración…";
 }
 
-bool Net::publishResult(uint32_t folio, const char* txid, uint32_t pulses) {
+bool Net::publishResult(uint32_t folio, const char* txid, uint32_t pulses, bool ok) {
   if (!mqtt.connected()) return false;
   char msg[160];
-  snprintf(msg, sizeof msg, "{\"folio\":%lu,\"transactionId\":\"%s\",\"ok\":true,\"pulses\":%lu}",
-           (unsigned long)folio, txid, (unsigned long)pulses);
+  snprintf(msg, sizeof msg, "{\"folio\":%lu,\"transactionId\":\"%s\",\"ok\":%s,\"pulses\":%lu}",
+           (unsigned long)folio, txid, ok ? "true" : "false", (unsigned long)pulses);
   return mqtt.publish(T_RESULTADO, msg);
 }
 

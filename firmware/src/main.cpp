@@ -13,6 +13,7 @@ static bool bootDone = false;
 static uint32_t cfgChangedAt = 0;  // el redibujado espera a que dejen de llegar configs (si no, parpadea con cada versión)
 static PulseEngine engine(PULSE_ON_MS, PULSE_OFF_MS);
 static Ledger ledger(engine, PULSES_PER_PESO, MAX_PESOS_SANE);
+static Outbox outbox{};  // resultados por avisar; solo se toca desde loop()
 static Net net;
 static Ui ui;
 static Tech tech;
@@ -65,14 +66,27 @@ static void pulseTask(void*) {
 static void persist() {
   uint32_t remaining;
   SeenIds seen;
+  Ledger::Tracked tracked;
   {
     Lock l;
     remaining = engine.remaining();
     seen = ledger.seen();
+    tracked = ledger.snapshot();
   }
   prefs.putUInt("pend", remaining);
   prefs.putBytes("seen", &seen, sizeof(seen));
+  prefs.putBytes("trk", &tracked, sizeof(tracked));
   lastPersisted = remaining;
+}
+
+static void queueReport(const Credit& c, uint32_t pulses, bool ok) {
+  Report r{};
+  r.folio = c.folio;
+  r.pulses = pulses;
+  r.ok = ok;
+  strlcpy(r.txid, c.txid, sizeof r.txid);
+  outbox.push(r);
+  prefs.putBytes("out", &outbox, sizeof(outbox));
 }
 
 static bool parseConfig(const char* json, size_t len, ModuleConfig& out) {
@@ -133,10 +147,11 @@ static void onPaid(const char* payload, unsigned int len) {
   c.pesos = d["pesos"] | 0;
   strlcpy(c.txid, d["transactionId"] | "", sizeof c.txid);
 
+  bool expired = creditExpired(d["at"] | 0u, (uint32_t)time(nullptr), CREDIT_TTL_S);
   Ledger::Result r;
   {
     Lock l;
-    r = ledger.onCredit(c);
+    r = ledger.onCredit(c, expired);
   }
   switch (r) {
     case Ledger::Accepted:
@@ -151,6 +166,10 @@ static void onPaid(const char* payload, unsigned int len) {
       break;
     case Ledger::Invalid:
       Serial.println("crédito inválido, ignorado");
+      break;
+    case Ledger::Expired:
+      queueReport(c, 0, false);  // el servidor lo pasa a "por resolver"
+      Serial.printf("crédito del folio %lu llegó tarde, no se entrega\n", (unsigned long)c.folio);
       break;
   }
 }
@@ -189,6 +208,14 @@ void setup() {
     engine.add(pend);
   }
   lastPersisted = pend;
+  Ledger::Tracked tracked;
+  if (prefs.getBytesLength("trk") == sizeof(tracked) && prefs.getBytes("trk", &tracked, sizeof(tracked)) == sizeof(tracked)) {
+    Lock l;
+    ledger.restore(tracked);
+  }
+  if (prefs.getBytesLength("out") != sizeof(outbox) || prefs.getBytes("out", &outbox, sizeof(outbox)) != sizeof(outbox) ||
+      outbox.count > Outbox::N)
+    outbox = Outbox{};
 
   xTaskCreatePinnedToCore(pulseTask, "pulses", 2048, nullptr, 5, nullptr, 1);
   net.begin(onPaid, onConfig);
@@ -224,8 +251,15 @@ void loop() {
       any = ledger.popFinished(done);
     }
     if (!any) break;
-    if (!net.publishResult(done.folio, done.txid, done.pesos * PULSES_PER_PESO))
-      Serial.printf("sin conexión: resultado del folio %lu no enviado\n", (unsigned long)done.folio);
+    queueReport(done, done.pesos * PULSES_PER_PESO, true);
+    persist();  // ya no está "a medio entregar"
+  }
+  // Lo que no salga ahora (sin conexión) se reintenta en la siguiente vuelta, incluso tras un reinicio.
+  while (outbox.count) {
+    const Report& r = outbox.items[0];
+    if (!net.publishResult(r.folio, r.txid, r.pulses, r.ok)) break;
+    outbox.pop();
+    prefs.putBytes("out", &outbox, sizeof(outbox));
   }
 
   // Guardar el avance cada peso entregado (no cada pulso, para no desgastar la flash).

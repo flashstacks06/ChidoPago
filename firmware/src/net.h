@@ -12,7 +12,7 @@ class Net {
   // ms sin conexión MQTT (0 si está conectado; cuenta desde el arranque si nunca conectó).
   uint32_t offlineFor(uint32_t now);
   const char* status();
-  bool publishResult(uint32_t folio, const char* txid, uint32_t pulses);
+  bool publishResult(uint32_t folio, const char* txid, uint32_t pulses, bool ok);
   // Wi-Fi: lo que da el técnico por BLE se guarda en NVS y manda sobre secrets.h.
   void setWifi(const char* ssid, const char* pass);
   void forgetWifi();

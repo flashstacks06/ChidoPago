@@ -149,7 +149,58 @@ static void test_set_timing_live() {
   assert(riseAt[1] - fallAt[0] == 20);
 }
 
+static void test_expired_credit() {
+  PulseEngine e(5, 5);
+  Ledger l(e, 1, 500);
+  assert(!creditExpired(0, 1000000, 300));  // sin hora: no caduca
+  assert(!creditExpired(1000, 1300, 300));
+  assert(creditExpired(1000, 1301, 300));
+  assert(!creditExpired(1000, 990, 300));  // reloj del módulo un poco atrás
+  assert(l.onCredit(mk("viejo", 5), true) == Ledger::Expired);
+  assert(e.queuedTotal() == 0);
+  assert(l.onCredit(mk("nuevo", 2)) == Ledger::Accepted);
+  assert(l.onCredit(mk("nuevo", 2), true) == Ledger::Duplicate);  // reentrega tardía de algo ya aceptado
+}
+
+// Se corta la luz a media entrega: al volver, cada crédito se avisa cuando salen SUS pulsos.
+static void test_tracked_survives_reboot() {
+  PulseEngine e(5, 5);
+  Ledger l(e, 1, 500);
+  l.onCredit(mk("a", 3, 1));
+  l.onCredit(mk("b", 4, 2));
+  uint32_t t = 0;
+  run(e, t, 15);  // sale 1 pulso y empieza el 2o
+  uint32_t pend = e.remaining();
+  assert(pend == 6);
+  Ledger::Tracked saved = l.snapshot();
+
+  PulseEngine e2(5, 5);
+  Ledger l2(e2, 1, 500);
+  e2.add(pend);
+  l2.restore(saved);
+  Credit out;
+  assert(!l2.popFinished(out));
+  uint32_t t2 = 0;
+  while (e2.completedTotal() < 2) e2.update(t2++);
+  assert(l2.popFinished(out) && out.folio == 1);
+  assert(!l2.popFinished(out));
+  run(e2, t2, 200);
+  assert(l2.popFinished(out) && out.folio == 2);
+  assert(!l2.popFinished(out));
+}
+
+static void test_outbox() {
+  Outbox o{};
+  for (uint32_t i = 0; i < Outbox::N + 2; i++) o.push(Report{i, 0, "x", true});
+  assert(o.count == Outbox::N && o.items[0].folio == 2);
+  o.pop();
+  assert(o.count == Outbox::N - 1 && o.items[0].folio == 3);
+}
+
 int main() {
+  test_expired_credit();
+  test_tracked_survives_reboot();
+  test_outbox();
   test_pulse_timing();
   test_millis_wrap();
   test_ledger_dedupe_and_results();
