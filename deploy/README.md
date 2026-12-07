@@ -1,6 +1,6 @@
 # Despliegue (DigitalOcean, Docker Compose)
 
-Caddy (HTTPS) · backend · Postgres · Mosquitto (TLS 8883). Nada de esto se ha desplegado todavía.
+Caddy (HTTPS) · backend · Postgres · Mosquitto (TLS 8883). Es una plantilla: el servidor de producción actual usa un `docker-compose.yml` propio, con MQTT solo por 8883 (TLS) y otros nombres de variables.
 
 ## Primera vez
 1. **DNS:** el dominio (`.me` o DuckDNS) debe apuntar a la IP del droplet. Sin eso Caddy no obtiene certificado.
