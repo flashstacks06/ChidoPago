@@ -28,6 +28,16 @@ List<TimelineStep> timeline(PaymentDetail d) {
         ..add(TimelineStep('Quedan ${money(refundAmount(p))} por devolver', 'El módulo solo da crédito en pesos enteros', ok: false));
     case 'módulo desvinculado':
       steps.add(const TimelineStep('No se envió crédito', 'El módulo ya no estaba vinculado cuando llegó el pago', ok: false));
+    case 'aviso de pago llegó tarde':
+      steps.add(const TimelineStep('No se envió crédito', 'El aviso del pago llegó demasiado tarde para dar el agua', ok: false));
+    case 'no se pudo enviar al módulo':
+      steps.add(const TimelineStep('No se envió crédito', 'No hubo conexión con el módulo', ok: false));
+    case 'el módulo no lo entregó':
+      steps.add(const TimelineStep('El módulo no dio el crédito', 'La orden le llegó demasiado tarde', ok: false));
+    case 'entrega sin confirmar':
+      steps
+        ..add(const TimelineStep('Crédito enviado al módulo', 'El módulo no confirmó que lo entregó'))
+        ..add(const TimelineStep('Revisa antes de devolver', 'Pregunta al cliente si recibió su agua', ok: false));
     case 'monto fuera de rango':
       steps.add(TimelineStep('No se envió crédito', '${money(p.amount)} está fuera del rango del módulo (${money(d.minPesos)} a ${money(d.maxPesos)})', ok: false));
     default:

@@ -23,6 +23,9 @@ class FakeSession implements TechSession {
   Future<TechInfo> readInfo() async => info;
   @override
   Future<void> sendPase(String token) async => pases.add(token);
+  int unlinkSent = 0;
+  @override
+  Future<void> sendUnlink() async => unlinkSent++;
   int scans = 0;
   List<WifiNetwork> networks = const [
     WifiNetwork(ssid: 'A54 de Alan', rssi: -48, secured: true),
@@ -153,6 +156,24 @@ void main() {
     await openTech(t, FakeLink(scanError: 'Enciende el Bluetooth para buscar módulos'));
     expect(find.text('Enciende el Bluetooth para buscar módulos'), findsOneWidget);
     expect(find.text('Buscar de nuevo'), findsOneWidget);
+  });
+
+  testWidgets('desvincular: pide confirmar, avisa al servidor y luego al módulo', (t) async {
+    final link = FakeLink();
+    await openTech(t, link);
+    await t.tap(find.text('ChidoPago-cp-0001'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Sí, coincide'));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Desvincular módulo'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Desvincular módulo'));
+    await t.pumpAndSettle();
+    expect(link.session.unlinkSent, 0);
+    await t.tap(find.text('Desvincular'));
+    await t.pumpAndSettle();
+    expect(link.session.unlinkSent, 1);
+    expect(find.textContaining('Desvinculado'), findsOneWidget);
   });
 
   testWidgets('flujo completo: verificar código, mandar Wi-Fi y ver el resultado', (t) async {

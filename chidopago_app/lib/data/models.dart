@@ -113,8 +113,12 @@ class ModuleInfo {
     this.concept,
     this.location = '',
     this.display = const DisplaySettings(),
+    this.active = true,
   });
   final String id, name;
+
+  /// false: un técnico lo desvinculó; conserva el historial pero ya no cobra con CoDi.
+  final bool active;
 
   /// Nombre de ubicación que puso el dueño; si no hay, se muestra el del negocio.
   final String location;
@@ -130,6 +134,7 @@ class ModuleInfo {
   final String? qrString, concept;
 
   factory ModuleInfo.fromJson(Map<String, dynamic> j) => ModuleInfo(
+        active: (j['active'] as bool?) ?? true,
         id: j['id'] as String,
         name: j['name'] as String,
         online: j['online'] as bool,

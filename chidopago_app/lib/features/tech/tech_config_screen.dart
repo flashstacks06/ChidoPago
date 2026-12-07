@@ -40,7 +40,8 @@ class _TechConfigScreenState extends State<TechConfigScreen> with SubmitState {
   bool _verified = false, _sent = false;
   TechState? _state;
   TechInfo? _info; // null hasta leerlo; con id vacío el módulo está de fábrica
-  bool _linkSent = false;
+  bool _linkSent = false, _unlinked = false;
+  String? _unlinkError;
   String? _pendingSsid; // la última red enviada, hasta que el módulo confirme que se conectó
   final _business = TextEditingController();
   StreamSubscription<TechState>? _sub;
@@ -138,6 +139,29 @@ class _TechConfigScreenState extends State<TechConfigScreen> with SubmitState {
     });
   }
 
+  Future<void> _unlink() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('¿Desvincular este módulo?'),
+        content: const Text('Dejará de cobrar con CoDi y quedará solo con monedas. El historial se conserva. Para usarlo otra vez hay que vincularlo en persona.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Desvincular')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _unlinkError = null);
+    try {
+      await context.repo.unlinkModule(_info!.id);
+      await _session!.sendUnlink();
+      if (mounted) setState(() => _unlinked = true);
+    } catch (e) {
+      if (mounted) setState(() => _unlinkError = '$e');
+    }
+  }
+
   Future<void> _send() async {
     final ssid = _manual ? _ssid.text.trim() : (_picked?.ssid ?? '');
     if (ssid.isEmpty) {
@@ -224,6 +248,14 @@ class _TechConfigScreenState extends State<TechConfigScreen> with SubmitState {
       ],
       const SizedBox(height: 14),
       CoinEditor(load: _session!.readCoin, save: _saveCoin),
+      if (context.app.isTech && (_info?.id.isNotEmpty ?? false)) ...[
+        const SizedBox(height: 20),
+        if (_unlinked)
+          Text('Desvinculado. El módulo se reinicia como nuevo.', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.ok))
+        else
+          TextButton(onPressed: _unlink, child: Text('Desvincular módulo', style: TextStyle(fontWeight: FontWeight.w600, color: C.warn))),
+        if (_unlinkError != null) Text(_unlinkError!, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: C.warn)),
+      ],
     ]);
   }
 

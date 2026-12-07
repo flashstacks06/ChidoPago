@@ -127,6 +127,9 @@ class FakeRepo implements Repo {
   final created = <Map<String, Object?>>[];
   String? createError;
   final claims = <(String, String)>[];
+  final unlinks = <String>[];
+  @override
+  Future<void> unlinkModule(String moduleId) async => unlinks.add(moduleId);
   @override
   Future<String> claimModule({required String deviceUid, required String businessNumber}) async {
     claims.add((deviceUid, businessNumber));

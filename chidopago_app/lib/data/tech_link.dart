@@ -77,6 +77,9 @@ abstract class TechSession {
   /// Entrega al módulo el pase de vinculación (un solo uso) que dio el servidor. Solo lo acepta en modo técnico.
   Future<void> sendPase(String token);
 
+  /// Le pide borrar sus credenciales y reiniciarse como módulo de fábrica.
+  Future<void> sendUnlink();
+
   /// Pide al módulo que escanee y devuelve las redes de 2.4 GHz, de la más fuerte a la más débil.
   Future<List<WifiNetwork>> scanWifi();
 
@@ -217,6 +220,15 @@ class _BleSession implements TechSession {
       await _ble.writeCharacteristicWithResponse(_pase, value: utf8.encode(token));
     } catch (_) {
       throw TechException('El módulo no aceptó el pase. ¿Sigue en modo técnico?');
+    }
+  }
+
+  @override
+  Future<void> sendUnlink() async {
+    try {
+      await _ble.writeCharacteristicWithResponse(_cmd, value: utf8.encode('desvincular'));
+    } catch (_) {
+      throw TechException('El servidor ya lo desvinculó, pero el módulo no respondió. Entra de nuevo a modo técnico.');
     }
   }
 

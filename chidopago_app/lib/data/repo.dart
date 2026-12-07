@@ -42,6 +42,9 @@ abstract class Repo {
 
   /// Autoriza vincular un módulo de fábrica (por su `deviceUid`) a un negocio. Devuelve el pase que se le entrega por BLE.
   Future<String> claimModule({required String deviceUid, required String businessNumber});
+
+  /// El servidor deja de acreditar al módulo y le quita su clave. El historial se conserva.
+  Future<void> unlinkModule(String moduleId);
 }
 
 class ApiRepo implements Repo {
@@ -126,6 +129,9 @@ class ApiRepo implements Repo {
   @override
   Future<ManagedModule> setDisplay(String moduleId, DisplaySettings s) async =>
       ManagedModule.fromJson(await _api.put('/tech/modules/${Uri.encodeComponent(moduleId)}/display', s.toJson()));
+
+  @override
+  Future<void> unlinkModule(String moduleId) => _api.post('/tech/modules/${Uri.encodeComponent(moduleId)}/unlink', {});
 
   @override
   Future<String> claimModule({required String deviceUid, required String businessNumber}) async =>

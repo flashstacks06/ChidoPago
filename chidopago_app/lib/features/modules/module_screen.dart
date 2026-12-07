@@ -62,7 +62,7 @@ class _Header extends StatelessWidget {
             Row(children: [
               Container(width: 8, height: 8, decoration: BoxDecoration(color: m.online ? C.ok : C.gray, shape: BoxShape.circle)),
               const SizedBox(width: 6),
-              Text(m.online ? 'En línea · ${m.id}' : 'Sin internet · solo monedas · ${m.id}',
+              Text(!m.active ? 'Sin vincular · solo monedas · ${m.id}' : m.online ? 'En línea · ${m.id}' : 'Sin internet · solo monedas · ${m.id}',
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: m.online ? C.ok : C.warn)),
             ]),
           ]),

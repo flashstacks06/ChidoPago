@@ -6,6 +6,7 @@ import '../../core/widgets.dart';
 import '../../data/models.dart';
 
 String moduleStatusText(ModuleInfo m, {DateTime? now}) {
+  if (!m.active) return 'Sin vincular · solo monedas';
   if (m.online) {
     final last = m.lastPaymentAt;
     return last == null ? 'En línea · sin pagos aún' : 'En línea · último pago ${timeAgo(last, now: now)}';
