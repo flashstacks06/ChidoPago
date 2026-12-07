@@ -3,7 +3,8 @@ import jwt from "@fastify/jwt";
 import Fastify from "fastify";
 import { z } from "zod";
 import { config } from "./config.js";
-import { handleDeliveryResult, prisma, retryPendingCredits } from "./payments.js";
+import { handleDeliveryResult, prisma, retryPendingCredits, sweepUnconfirmed } from "./payments.js";
+import { reconcileAll } from "./reconcile.js";
 import { onModuleDiag, onModuleResult, onModuleState } from "./mqtt.js";
 import { addSample, logDemo } from "./eventlog.js";
 import { emitToDemo, emitToOwner, initRealtime } from "./realtime.js";
@@ -15,7 +16,8 @@ import { provisionRoutes } from "./routes/provision.js";
 import { techRoutes } from "./routes/tech.js";
 import { webhookRoutes } from "./routes/webhook.js";
 
-const app = Fastify({ logger: true });
+// Detrás de Caddy: sin trustProxy todas las peticiones parecen de la misma IP y comparten el límite.
+const app = Fastify({ logger: true, trustProxy: "loopback, uniquelocal" });
 const origins = config.CORS_ORIGINS.split(",").map((s) => s.trim()).filter(Boolean);
 
 // Debe registrarse ANTES de las rutas: los plugins heredan el manejador al crearse.
@@ -70,6 +72,9 @@ onModuleState(async (id, online) => {
 });
 
 onModuleDiag(addSample);
+onModuleResult((id, r) => {
+  handleDeliveryResult(id, r).catch((e) => app.log.error(e, "no se pudo guardar el resultado de entrega"));
+});
 
 // Tras un reinicio el registro está vacío: se rellena con los últimos pagos guardados.
 if (config.DEMO_MODULE_ID) {
@@ -90,12 +95,15 @@ if (config.DEMO_MODULE_ID) {
   }
 }
 
-onModuleResult((id, r) => {
-  handleDeliveryResult(id, r).catch((e) => app.log.error(e, "no se pudo guardar el resultado de entrega"));
-});
-
 setInterval(() => {
   retryPendingCredits().catch((e) => app.log.error(e, "reintento falló"));
+  sweepUnconfirmed().catch((e) => app.log.error(e, "no se pudo revisar lo no confirmado"));
 }, 15_000).unref();
+
+if (config.RECONCILE_SECONDS > 0) {
+  setInterval(() => {
+    reconcileAll().catch((e) => app.log.error(e, "no se pudo conciliar con pey"));
+  }, config.RECONCILE_SECONDS * 1000).unref();
+}
 
 await app.listen({ port: config.PORT, host: "0.0.0.0" });

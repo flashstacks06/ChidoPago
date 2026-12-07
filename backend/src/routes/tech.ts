@@ -3,13 +3,15 @@ import type { Module } from "@prisma/client";
 import { randomBytes } from "node:crypto";
 import type { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
+import { config } from "../config.js";
 import { displayBody } from "../display.js";
+import { setMqttUser } from "../mosquittoUsers.js";
 import { moduleDto, publicPaymentDto } from "../dto.js";
 import { createModuleSchema, createModuleWithQr } from "../modules.js";
 import { moduleConfigMsg, publishConfig } from "../mqtt.js";
 import { deliverCredit, prisma } from "../payments.js";
 import { createEnrollment } from "../provision.js";
-import { emitToDemo } from "../realtime.js";
+import { emitToDemo, emitToOwner } from "../realtime.js";
 
 // Mismos límites que el firmware (coin_settings.h): él descarta lo que quede fuera.
 const COIN_MIN_MS = 20;
@@ -80,6 +82,22 @@ export const techRoutes: FastifyPluginAsync = async (app) => {
     if (!r.ok) return reply.code(r.status).send({ error: r.error });
     req.log.info({ by: req.user.sub, module: r.module.id, business: r.module.owner?.businessNumber ?? null }, "alta de módulo");
     return reply.code(201).send({ ...techModuleDto(r.module), configPublished: r.configPublished });
+  });
+
+  // Desvincular: el QR deja de acreditar y el módulo pierde su clave. El historial se conserva y solo un
+  // técnico con el módulo en la mano puede vincularlo otra vez.
+  app.post("/modules/:id/unlink", async (req, reply) => {
+    const { id } = idParams.parse(req.params);
+    const mod = await prisma.module.findUnique({ where: { id } });
+    if (!mod) return reply.code(404).send({ error: "módulo no encontrado" });
+    // Los de credenciales fijas (sin deviceUid) no se podrían volver a vincular desde la app.
+    if (!mod.deviceUid) return reply.code(409).send({ error: "este módulo tiene credenciales fijas; no se puede desvincular desde la app" });
+    if (!config.MOSQUITTO_PASSWD_FILE) return reply.code(503).send({ error: "desvincular no está disponible" });
+    await setMqttUser(config.MOSQUITTO_PASSWD_FILE, mod.id, randomBytes(24).toString("hex"));
+    await prisma.module.update({ where: { id }, data: { active: false, qrString: null, online: false, configVersion: { increment: 1 } } });
+    req.log.info({ by: req.user.sub, module: id }, "módulo desvinculado");
+    emitToOwner(mod.ownerId, "module", { id, active: false });
+    return { id, active: false };
   });
 
   // Cobro de prueba: pasa por el mismo camino que un pago real (crédito por MQTT, pulsos, resultado)

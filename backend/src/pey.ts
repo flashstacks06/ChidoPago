@@ -27,3 +27,21 @@ export async function createFixedQr(concept: string): Promise<PeyQr> {
   }
   return (await res.json()) as PeyQr;
 }
+
+export interface PeyTransaction {
+  id: string;
+  status: "PENDING" | "PAID";
+  amount: number;
+  datePaid?: number; // segundos Unix
+}
+
+/** Las 20 transacciones más recientes de un QR. Sirve para recuperar webhooks perdidos. */
+export async function listQrTransactions(codiQrId: string): Promise<PeyTransaction[]> {
+  const res = await fetch(`${config.PEY_API_BASE}/transaction/codi/qr/${encodeURIComponent(codiQrId)}`, {
+    headers: { Authorization: `Bearer ${config.PEY_API_KEY}` },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw new Error(`pey /transaction/codi/qr respondió ${res.status}`);
+  const body = (await res.json()) as { items?: PeyTransaction[] };
+  return Array.isArray(body.items) ? body.items : [];
+}

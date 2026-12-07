@@ -11,9 +11,17 @@ const client = mqtt.connect(config.MQTT_URL, {
 
 client.on("error", (e) => console.error("mqtt error", e.message));
 
+/** Suscribe ahora si ya hay conexión, y en cada reconexión: la conexión puede ganarle al arranque del servidor. */
+function subscribe(topic: string, qos: 0 | 1) {
+  const run = () => client.subscribe(topic, { qos });
+  client.on("connect", run);
+  if (client.connected) run();
+}
+
 export function publishCredit(
   moduleId: string,
-  msg: { folio: number; pesos: number; transactionId: string },
+  /** at: hora del pago en segundos Unix; el módulo descarta créditos viejos. */
+  msg: { folio: number; pesos: number; transactionId: string; at: number },
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     client.publish(
@@ -27,7 +35,7 @@ export function publishCredit(
 
 /** Suscribe a chidopago/+/estado (LWT de cada módulo) y avisa si está en línea. */
 export function onModuleState(cb: (moduleId: string, online: boolean) => void) {
-  client.on("connect", () => client.subscribe("chidopago/+/estado", { qos: 1 }));
+  subscribe("chidopago/+/estado", 1);
   client.on("message", (topic, payload) => {
     const m = /^chidopago\/([^/]+)\/estado$/.exec(topic);
     if (m) cb(m[1], payload.toString().trim() === "online");
@@ -102,7 +110,7 @@ export function publishConfig(moduleId: string, cfg: ModuleConfigMsg): Promise<v
 export function onModuleDiag(
   cb: (moduleId: string, d: { rssi?: number; up?: number; heap?: number; minheap?: number; fw?: string; rst?: string }) => void,
 ) {
-  client.on("connect", () => client.subscribe("chidopago/+/diag", { qos: 0 }));
+  subscribe("chidopago/+/diag", 0);
   client.on("message", (topic, payload) => {
     const m = /^chidopago\/([^/]+)\/diag$/.exec(topic);
     if (!m) return;
@@ -119,7 +127,7 @@ export function onModuleDiag(
 
 /** Resultado de entrega que publica el módulo: {transactionId, ok}. */
 export function onModuleResult(cb: (moduleId: string, r: { transactionId: string; ok: boolean }) => void) {
-  client.on("connect", () => client.subscribe("chidopago/+/orden/resultado", { qos: 1 }));
+  subscribe("chidopago/+/orden/resultado", 1);
   client.on("message", (topic, payload) => {
     const m = /^chidopago\/([^/]+)\/orden\/resultado$/.exec(topic);
     if (!m) return;

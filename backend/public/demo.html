@@ -280,7 +280,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
     <div class="fee"><span>Clip</span><div><i style="width:100%"></i></div><b>3.6% + IVA</b></div>
     <div class="fee"><span>Mercado Pago</span><div><i style="width:97%"></i></div><b>3.5% + IVA</b></div>
     <div class="fee us"><span>ChidoPago</span><div><i></i></div><b>0%</b></div>
-    <small>Tarifas de referencia de cada proveedor. ChidoPago se paga con un kit y una mensualidad por módulo. El dinero llega a la cuenta del dueño; ChidoPago nunca lo toca.</small>
+    <small>Tarifas de referencia de cada proveedor. ChidoPago se paga con un kit y una mensualidad por módulo. El modelo es que el dinero llegue directo a la cuenta del dueño; en este piloto hay una sola cuenta, la del equipo.</small>
   </div>
 </div></div>
 
@@ -423,8 +423,9 @@ Authorization: Bearer ••••••••
     $('modDot').className = 'dot' + (m.online ? '' : ' off');
     $('modText').textContent = m.online ? 'Módulo de demo en línea' : 'Módulo de demo sin conexión';
     $('minPesos').textContent = $('minPesos2').textContent = '$' + m.minPesos;
-    if (m.qrSvg) { $('qr').src = svgUrl(m.qrSvg); $('qr').hidden = false; $('noqr').hidden = true; }
-    else { $('qr').hidden = true; $('noqr').hidden = false; $('noqr').textContent = 'QR no disponible'; }
+    // Sin el módulo en línea no se ofrece pagar: el pago saldría del banco y la máquina no daría nada.
+    if (m.online && m.qrSvg) { $('qr').src = svgUrl(m.qrSvg); $('qr').hidden = false; $('noqr').hidden = true; }
+    else { $('qr').hidden = true; $('noqr').hidden = false; $('noqr').textContent = m.online ? 'QR no disponible' : 'Módulo sin conexión: no pagues ahora'; }
   }
 
   /* ---------- réplica de la pantalla ---------- */

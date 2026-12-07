@@ -8,6 +8,8 @@ const schema = z.object({
   // Opcional: si falta, pey usa la cuenta CoDi ligada a la API key.
   PEY_BANK_ACCOUNT_ID: z.string().optional().transform((v) => v || undefined),
   PEY_WEBHOOK_SECRET: z.string().min(1),
+  // Cada cuántos segundos se buscan en pey pagos cuyo webhook no llegó. 0 = no buscar.
+  RECONCILE_SECONDS: z.coerce.number().int().min(0).default(60),
   MQTT_URL: z.string().min(1),
   MQTT_USERNAME: z.string().min(1),
   MQTT_PASSWORD: z.string().min(1),
