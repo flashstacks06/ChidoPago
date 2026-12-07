@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Pagos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0277BD}a:hover{color:#01579B}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F7FA; font-family: Inter, system-ui, sans-serif; color: #10212E; display: flex; flex-direction: column">
+  <div style="flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 24px 20px 12px; overflow: hidden">
+    <h1 style="margin: 0; font-size: 26px; font-weight: 800">Pagos</h1>
+    <div style="display: flex; gap: 8px">
+      <button style="height: 36px; padding: 0 14px; border: none; border-radius: 18px; background: #10212E; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">Todos</button>
+      <button style="height: 36px; padding: 0 14px; border: 1px solid #D5DEE6; border-radius: 18px; background: #FFFFFF; color: #10212E; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Por resolver · 1</button>
+      <button style="height: 36px; padding: 0 14px; border: 1px solid #D5DEE6; border-radius: 18px; background: #FFFFFF; color: #10212E; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Centro</button>
+    </div>
+    <div style="font-size: 12px; font-weight: 700; color: #4A5A67; letter-spacing: 0.5px">HOY</div>
+    <div style="display: flex; flex-direction: column; border-radius: 16px; background: #FFFFFF; border: 1px solid #E3EAF0">
+      <sc-for list="{{pagos}}" as="p" hint-placeholder-count="8">
+        <a href="{{p.href}}" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #EEF2F5; text-decoration: none; color: #10212E">
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+            <div style="font-size: 14px; font-weight: 700">Folio #{{p.folio}}</div>
+            <div style="font-size: 12px; color: #4A5A67">{{p.hora}} · {{p.sucursal}}</div>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+            <div style="font-size: 15px; font-weight: 800">${{p.monto}}</div>
+            <div style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: {{p.fondo}}; color: {{p.color}}">{{p.estado}}</div>
+          </div>
+        </a>
+      </sc-for>
+    </div>
+  </div>
+
+  <nav aria-label="Navegación principal" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 8px 8px 20px; background: #FFFFFF; border-top: 1px solid #E3EAF0">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; font-size: 11px; font-weight: 600; color: #4A5A67; text-decoration: none">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Inicio</a>
+    <a href="Pagos.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; font-size: 11px; font-weight: 700; color: #0277BD; text-decoration: none">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>Pagos</a>
+    <a href="Modulos.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; font-size: 11px; font-weight: 600; color: #4A5A67; text-decoration: none">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 17h6"></path></svg>Módulos</a>
+    <a href="Pantalla.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; font-size: 11px; font-weight: 600; color: #4A5A67; text-decoration: none">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Cuenta</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ok = { estado: 'Entregado', fondo: '#E8F5EC', color: '#145C2B', href: '#' };
+    const pagos = [
+      { folio: '1240', hora: '13:02', sucursal: 'Centro', monto: '15', ...ok },
+      { folio: '1239', hora: '12:55', sucursal: 'Norte', monto: '8', ...ok },
+      { folio: '1238', hora: '12:41', sucursal: 'Centro', monto: '15', estado: 'Por resolver', fondo: '#FFF3E3', color: '#8A3F00', href: 'PorResolver.dc.html' },
+      { folio: '1237', hora: '12:30', sucursal: 'Norte', monto: '23', ...ok },
+      { folio: '1236', hora: '12:18', sucursal: 'Centro', monto: '15', ...ok },
+      { folio: '1235', hora: '12:04', sucursal: 'Centro', monto: '3', estado: 'Reembolsado', fondo: '#EEF2F5', color: '#3A4A57', href: '#' },
+      { folio: '1234', hora: '11:52', sucursal: 'Norte', monto: '15', estado: 'Entregado manual', fondo: '#EAF4FB', color: '#01579B', href: '#' },
+      { folio: '1233', hora: '11:40', sucursal: 'Centro', monto: '8', ...ok }
+    ];
+    return { pagos: pagos };
+  }
+}
+</script>
+</body>
+</html>

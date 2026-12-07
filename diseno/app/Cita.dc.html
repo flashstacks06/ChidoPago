@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Visita técnica</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0277BD}a:hover{color:#01579B}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F7FA; font-family: Inter, system-ui, sans-serif; color: #10212E; display: flex; flex-direction: column; gap: 14px; padding: 12px 20px 20px">
+  <div style="display: flex; align-items: center; gap: 8px">
+    <a href="Main.dc.html" aria-label="Volver" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 22px; color: #10212E">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 22px; font-weight: 800">Visita técnica</h1>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 16px; background: #0277BD; color: #FFFFFF">
+    <div style="font-size: 13px; font-weight: 600; color: #D6ECFA">Tu cita</div>
+    <div style="font-size: 24px; font-weight: 800">Lunes 7 de diciembre</div>
+    <div style="font-size: 15px; font-weight: 600">Entre 10:00 y 12:00</div>
+    <div style="font-size: 13px; color: #D6ECFA">Sucursal Centro · Máquina de la entrada</div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E3EAF0">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="width: 48px; height: 48px; flex: none; border-radius: 24px; background: #FFE9C7; color: #8A5A00; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800">ML</div>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <div style="font-size: 16px; font-weight: 700">Mario López</div>
+        <div style="font-size: 12px; color: #4A5A67">Técnico asignado · zona Centro</div>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <a href="#" style="height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; border: 1px solid #D5DEE6; color: #10212E; font-size: 14px; font-weight: 700; text-decoration: none">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg>Llamar</a>
+      <a href="#" style="height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; border: 1px solid #D5DEE6; color: #10212E; font-size: 14px; font-weight: 700; text-decoration: none">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"></path></svg>WhatsApp</a>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E3EAF0">
+    <sc-for list="{{pasos}}" as="p" hint-placeholder-count="4">
+      <div style="display: flex; align-items: flex-start; gap: 12px">
+        <div style="width: 22px; height: 22px; flex: none; box-sizing: border-box; border-radius: 11px; background: {{p.fondo}}; border: {{p.borde}}"></div>
+        <div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 14px; font-weight: 700; color: {{p.color}}">{{p.titulo}}</div><div style="font-size: 12px; color: #4A5A67">{{p.detalle}}</div></div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="flex: 1"></div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+    <button style="height: 48px; border: 1px solid #D5DEE6; border-radius: 14px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; color: #10212E; cursor: pointer">Cambiar horario</button>
+    <button style="height: 48px; border: 1px solid #D5DEE6; border-radius: 14px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; color: #8A3F00; cursor: pointer">Ya se arregló</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const hecho = { fondo: '#1B7F3B', borde: 'none', color: '#10212E' };
+    const falta = { fondo: '#FFFFFF', borde: '2px solid #B6C3CE', color: '#4A5A67' };
+    return {
+      pasos: [
+        { titulo: 'Reporte recibido', detalle: 'Sáb 5 dic, 13:47 · Pagan con CoDi y no da crédito', ...hecho },
+        { titulo: 'Técnico asignado', detalle: 'Sáb 5 dic, 13:52', ...hecho },
+        { titulo: 'Técnico en camino', detalle: 'Te avisamos cuando salga', ...falta },
+        { titulo: 'Problema resuelto', detalle: 'Te pediremos confirmarlo', ...falta }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

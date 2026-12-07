@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChidoPago · Registro en vivo</title>
+<style>
+  :root{--bg:#0B1620;--panel:#10212E;--line:#1D3547;--muted:#8FA3B3;--soft:#B9C6D0;--accent:#7CC4F2;--ok:#5BD08A;--warn:#F2B36B}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:#fff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+  a{color:var(--accent)}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 48px;display:flex;flex-direction:column;gap:20px}
+  header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+  .brand{font-size:22px;font-weight:800}.brand span{color:var(--accent)}
+  .brand small{font-size:14px;font-weight:600;color:var(--muted);margin-left:10px}
+  .conn{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted)}
+  .dot{width:8px;height:8px;border-radius:4px;background:#5F7384;flex:none}
+  .conn.on{color:var(--ok)} .conn.on .dot{background:var(--ok);box-shadow:0 0 0 4px rgba(91,208,138,.18)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .tile .k{font-size:12px;color:var(--muted);font-weight:600}
+  .tile .v{font-size:22px;font-weight:800;margin-top:4px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+  .filters{display:flex;flex-wrap:wrap;gap:6px}
+  button{font:inherit;font-size:13px;font-weight:700;color:var(--soft);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+  button:hover{border-color:#4A6378}
+  button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+  .row{display:grid;grid-template-columns:96px 92px 1fr auto;gap:12px;align-items:baseline;padding:11px 16px;border-bottom:1px solid var(--line);border-left:3px solid transparent}
+  .row:last-child{border-bottom:0}
+  .row.ok{border-left-color:var(--ok)} .row.warn{border-left-color:var(--warn)}
+  .row.new{animation:in 1.6s ease-out}
+  @keyframes in{from{background:rgba(124,196,242,.18)}to{background:transparent}}
+  @media (prefers-reduced-motion:reduce){.row.new{animation:none}}
+  time,.folio{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--muted)}
+  .src{justify-self:start;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:3px 8px;border-radius:6px;background:var(--line);color:var(--soft)}
+  .src.pey{background:#123B55;color:#9BD3F7} .src.mqtt{background:#2D2A52;color:#C3BBF5} .src.modulo{background:#143D29;color:#9BE3B7}
+  .msg{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+  .det{font-size:12px;color:var(--muted);margin-top:2px;font-weight:400}
+  .empty{padding:36px 16px;text-align:center;color:var(--muted);font-size:14px}
+  .foot{font-size:12px;color:var(--muted);line-height:1.5}
+  @media (max-width:640px){.row{grid-template-columns:auto 1fr auto;gap:6px 10px}.row .body{grid-column:1/-1}.row .src{justify-self:start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Chido<span>Pago</span><small>Registro en vivo</small></div>
+    <div class="conn" id="conn" role="status"><span class="dot"></span><span id="connText">Conectando…</span></div>
+  </header>
+
+  <div class="tiles">
+    <div class="tile"><div class="k">Módulo de demo</div><div class="v" id="tMod">—</div></div>
+    <div class="tile"><div class="k">Último pago</div><div class="v" id="tPay">—</div></div>
+    <div class="tile"><div class="k">Última entrega</div><div class="v" id="tTime">—</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="bar">
+      <div class="filters" id="filters" role="group" aria-label="Filtrar por origen">
+        <button data-f="" aria-pressed="true">Todo</button>
+        <button data-f="pey" aria-pressed="false">pey</button>
+        <button data-f="servidor" aria-pressed="false">Servidor</button>
+        <button data-f="mqtt" aria-pressed="false">MQTT</button>
+        <button data-f="modulo" aria-pressed="false">Módulo</button>
+      </div>
+      <button id="beats" aria-pressed="false">Mostrar señales de vida</button>
+    </div>
+    <div id="list"></div>
+  </div>
+
+  <div class="foot">Eventos reales del módulo de demo, con hora del centro de México. No incluye datos de quien paga ni identificadores internos. Lo más nuevo aparece arriba. <a href="/demo">← Volver a la demo</a></div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var events = [], filter = '', showBeats = false, online = null;
+  var NAMES = { pey: 'pey', servidor: 'servidor', mqtt: 'MQTT', modulo: 'módulo' };
+  var hour = new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+  var day = new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City', day: 'numeric', month: 'short' });
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function row(e, fresh) {
+    var r = el('div', 'row ' + e.level + (fresh ? ' new' : ''));
+    var d = new Date(e.at);
+    var t = el('time', null, day.format(d) === day.format(new Date()) ? hour.format(d) : day.format(d) + ' ' + hour.format(d).slice(0, 5));
+    t.dateTime = e.at;
+    r.appendChild(t);
+    r.appendChild(el('span', 'src ' + e.source, NAMES[e.source] || e.source));
+    var body = el('div', 'body');
+    body.appendChild(el('div', 'msg', e.message));
+    var det = [e.detail, e.history ? 'historial' : null].filter(Boolean).join(' · ');
+    if (det) body.appendChild(el('div', 'det', det));
+    r.appendChild(body);
+    r.appendChild(el('span', 'folio', e.folio ? '#' + e.folio : ''));
+    return r;
+  }
+
+  function render(freshId) {
+    var list = $('list');
+    list.textContent = '';
+    var shown = events.filter(function (e) { return (!filter || e.source === filter) && (showBeats || !e.heartbeat); });
+    if (!shown.length) { list.appendChild(el('div', 'empty', 'Sin eventos por ahora. Aparecerán solos cuando llegue un pago.')); return; }
+    for (var i = shown.length - 1; i >= 0; i--) list.appendChild(row(shown[i], shown[i].id === freshId));
+  }
+
+  function tiles() {
+    $('tMod').textContent = online == null ? '—' : online ? 'En línea' : 'Sin conexión';
+    $('tMod').style.color = online ? 'var(--ok)' : online === false ? 'var(--warn)' : '';
+  }
+
+  function payTiles(p) {
+    if (!p || p.isTest) return;
+    $('tPay').textContent = '$' + p.amount + ' · #' + p.folio;
+    if (p.deliverMs != null) $('tTime').textContent = (p.deliverMs / 1000).toFixed(1) + ' s';
+  }
+
+  function json(url) {
+    return fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+
+  function load() {
+    Promise.all([json('/demo/logs.json'), json('/demo/state')]).then(function (res) {
+      events = res[0].events;
+      var s = res[1];
+      online = s.module.online;
+      tiles();
+      payTiles(s.payments.filter(function (p) { return !p.isTest; })[0]);
+      var done = s.payments.filter(function (p) { return p.deliverMs != null && !p.isTest; })[0];
+      if (done) $('tTime').textContent = (done.deliverMs / 1000).toFixed(1) + ' s';
+      render();
+    }).catch(function () { $('connText').textContent = 'No disponible'; });
+  }
+
+  $('filters').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button');
+    if (!b) return;
+    filter = b.getAttribute('data-f');
+    Array.prototype.forEach.call($('filters').children, function (c) { c.setAttribute('aria-pressed', String(c === b)); });
+    render();
+  });
+  $('beats').addEventListener('click', function () {
+    showBeats = !showBeats;
+    this.setAttribute('aria-pressed', String(showBeats));
+    render();
+  });
+
+  load();
+  if (typeof io === 'undefined') return;
+  var socket = io('/demo');
+  socket.on('connect', function () { $('conn').className = 'conn on'; $('connText').textContent = 'En vivo'; load(); });
+  socket.on('disconnect', function () { $('conn').className = 'conn'; $('connText').textContent = 'Reconectando…'; });
+  socket.on('log', function (e) {
+    events.push(e);
+    if (events.length > 230) events.shift();
+    render(e.id);
+  });
+  socket.on('payment', payTiles);
+  socket.on('module', function (m) { online = !!m.online; tiles(); });
+})();
+</script>
+</body>
+</html>

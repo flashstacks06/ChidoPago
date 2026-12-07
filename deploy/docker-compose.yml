@@ -1,0 +1,111 @@
+name: chidopago
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?falta DOMAIN en deploy/.env}
+      ACME_EMAIL: ${ACME_EMAIL:?falta ACME_EMAIL en deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  backend:
+    build:
+      context: ../backend
+    restart: unless-stopped
+    # Solo en localhost del servidor: la administración se alcanza con `ssh -L 3000:localhost:3000`.
+    ports:
+      - "127.0.0.1:3000:3000"
+    # Variables explícitas (no env_file): el backend no recibe secretos que no usa.
+    environment:
+      PORT: "3000"
+      DATABASE_URL: postgresql://chidopago:${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD}@postgres:5432/chidopago
+      PEY_API_KEY: ${PEY_API_KEY:?falta PEY_API_KEY}
+      PEY_BANK_ACCOUNT_ID: ${PEY_BANK_ACCOUNT_ID:?falta PEY_BANK_ACCOUNT_ID}
+      PEY_WEBHOOK_SECRET: ${PEY_WEBHOOK_SECRET:?falta PEY_WEBHOOK_SECRET}
+      # Puerto interno sin TLS: solo existe dentro de la red de Docker (no se publica).
+      MQTT_URL: mqtt://mosquitto:1883
+      MQTT_USERNAME: backend
+      MQTT_PASSWORD: ${MQTT_PASSWORD:?falta MQTT_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?falta JWT_SECRET}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?falta ADMIN_TOKEN}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      DEMO_MODULE_ID: ${DEMO_MODULE_ID:-}
+      DEMO_YOUTUBE_ID: ${DEMO_YOUTUBE_ID:-}
+      DEMO_VIDEO_URL: ${DEMO_VIDEO_URL:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: chidopago
+      POSTGRES_DB: chidopago
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chidopago -d chidopago"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # Sin "ports": solo el backend (misma red) llega a la base de datos.
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped   # también reinicia al renovarse el certificado (ver entrypoint.sh)
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
+    environment:
+      DOMAIN: ${DOMAIN:?falta DOMAIN en deploy/.env}
+    ports:
+      - "8883:8883"   # solo el puerto TLS; el 1883 queda interno
+    volumes:
+      - ./mosquitto/entrypoint.sh:/entrypoint.sh:ro
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/acl:/mosquitto/config/acl:ro
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_auth:/mosquitto/auth
+      - caddy_data:/caddy-data:ro   # certificado que obtiene Caddy
+    depends_on:
+      - caddy
+
+  # Una sola vez por despliegue con cambios de esquema:
+  #   docker compose --profile tools run --rm migrate
+  migrate:
+    profiles: ["tools"]
+    build:
+      context: ../backend
+      target: build
+    command: ["npx", "prisma", "db", "push"]
+    environment:
+      DATABASE_URL: postgresql://chidopago:${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD}@postgres:5432/chidopago
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
+  mosquitto_data:
+  mosquitto_auth:

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sin internet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0277BD}a:hover{color:#01579B}
+</style>
+</helmet>
+<div style="width: 320px; height: 480px; box-sizing: border-box; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #10212E; display: flex; flex-direction: column">
+  <div style="display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid #E3EAF0">
+    <div style="width: 28px; height: 28px; flex: none; border-radius: 8px; background: #0277BD; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7c3.5 4.2 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.5-6.8 6-11z"></path></svg>
+    </div>
+    <div style="font-size: 14px; font-weight: 700">Purificadora Lupita</div>
+  </div>
+
+  <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px">
+    <div style="width: 80px; height: 80px; border-radius: 40px; background: #EEF2F5; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#4A5A67" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"></path><path d="M8.5 16.4a5 5 0 0 1 6.2-.6"></path><path d="M5 12.9a10 10 0 0 1 5.2-2.7"></path><path d="M14.8 10.4A10 10 0 0 1 19 12.9"></path><path d="M2 9.3a15 15 0 0 1 4.3-2.6"></path><path d="M11 5.1a15 15 0 0 1 11 4.2"></path><path d="M12 20h.01"></path></svg>
+    </div>
+    <h1 style="margin: 0; font-size: 22px; font-weight: 800; line-height: 1.15; text-align: center">Por ahora solo monedas</h1>
+    <div style="font-size: 13px; color: #4A5A67; text-align: center; line-height: 1.4">El pago con CoDi no está disponible en este momento. Vuelve a intentarlo en unos minutos.</div>
+    <div style="width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 14px; background: #EEF2F5">
+      <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#10212E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"></path></svg>
+      <div style="font-size: 14px; font-weight: 700; line-height: 1.35">Las monedas funcionan como siempre</div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":320,"height":480}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

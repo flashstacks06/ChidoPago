@@ -1,0 +1,21 @@
+#pragma once
+#include "config.h"
+
+// Pantallas del módulo (320x480). Solo redibuja cuando cambia el contenido.
+class Ui {
+ public:
+  void begin();
+  bool boot(float target);
+  void home(const ModuleConfig& cfg);
+  void paid(uint32_t pesos, uint32_t folio);
+  void offline(const char* name);
+  void tech(const char* code, const char* wifi, bool wifiOk, uint32_t secsLeft);
+  void invalidate() { cur_ = 0; }
+
+ private:
+  bool changed(uint8_t screen, uint32_t key);
+  uint8_t cur_ = 0;
+  uint32_t key_ = 0, bootT_ = 0;
+  float bootPos_ = 0;
+  int bootShown_ = -1;
+};

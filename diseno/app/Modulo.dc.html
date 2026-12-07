@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Detalle del módulo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0277BD}a:hover{color:#01579B}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F7FA; font-family: Inter, system-ui, sans-serif; color: #10212E; display: flex; flex-direction: column; gap: 14px; padding: 16px 20px 24px">
+  <div style="display: flex; align-items: center; gap: 8px">
+    <a href="Modulos.dc.html" aria-label="Volver" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 22px; color: #10212E">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+    </a>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+      <h1 style="margin: 0; font-size: 22px; font-weight: 800">Sucursal Centro</h1>
+      <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #1B7F3B; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 4px; background: #1B7F3B"></span>En línea · ChidoPago-001</div>
+    </div>
+    <a href="Administrar.dc.html" aria-label="Administrar módulo" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 22px; border: 1px solid #D5DEE6; background: #FFFFFF; color: #10212E">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+    </a>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E3EAF0">
+    <div style="display: flex; align-items: baseline; justify-content: space-between">
+      <div style="font-size: 13px; font-weight: 600; color: #4A5A67">Hoy</div>
+      <div style="font-size: 13px; color: #4A5A67">43 pagos</div>
+    </div>
+    <div style="font-size: 32px; font-weight: 800; line-height: 1">$620</div>
+    <div role="img" aria-label="Pagos por hora, más altos entre 9 y 11 de la mañana" style="display: flex; align-items: flex-end; gap: 6px; height: 72px">
+      <div style="flex: 1; height: 20%; border-radius: 4px; background: #CFE6F6"></div>
+      <div style="flex: 1; height: 45%; border-radius: 4px; background: #CFE6F6"></div>
+      <div style="flex: 1; height: 90%; border-radius: 4px; background: {{accent}}"></div>
+      <div style="flex: 1; height: 100%; border-radius: 4px; background: {{accent}}"></div>
+      <div style="flex: 1; height: 70%; border-radius: 4px; background: #CFE6F6"></div>
+      <div style="flex: 1; height: 40%; border-radius: 4px; background: #CFE6F6"></div>
+      <div style="flex: 1; height: 55%; border-radius: 4px; background: #CFE6F6"></div>
+      <div style="flex: 1; height: 30%; border-radius: 4px; background: #CFE6F6"></div>
+    </div>
+    <div style="display: flex; justify-content: space-between; font-size: 11px; color: #4A5A67"><span>7 am</span><span>11 am</span><span>3 pm</span></div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E3EAF0">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="width: 44px; height: 44px; flex: none; border-radius: 10px; background: #EAF4FB; display: flex; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 14v.5M14 20h.5M17 20h4v-3"></path></svg>
+      </div>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <div style="font-size: 15px; font-weight: 700">QR fijo de CoDi</div>
+        <div style="font-size: 12px; color: #4A5A67">Activo · concepto "Purificadora Lupita"</div>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <button style="height: 44px; border: 1px solid #D5DEE6; border-radius: 12px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; color: #10212E; cursor: pointer">Ver QR</button>
+      <button style="height: 44px; border: 1px solid #D5DEE6; border-radius: 12px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; color: #10212E; cursor: pointer">Cambiar QR</button>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; border-radius: 16px; background: #FFFFFF; border: 1px solid #E3EAF0">
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #E3EAF0; font-size: 14px"><span style="color: #4A5A67">Monto por pago</span><span style="font-weight: 700">$1 a $100, sin centavos</span></div>
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; font-size: 14px"><span style="color: #4A5A67">Crédito por pulso</span><span style="font-weight: 700">$1</span></div>
+  </div>
+
+  <a href="Pantalla.dc.html" style="height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; background: {{accent}}; color: #FFFFFF; font-size: 15px; font-weight: 700; text-decoration: none">Personalizar pantalla</a>
+  <a href="Reportar.dc.html" style="height: 48px; flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; border: 1px solid #D5DEE6; background: #FFFFFF; color: #8A3F00; font-size: 15px; font-weight: 700; text-decoration: none">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.5"></path></svg>Reportar un problema</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","options":["#0277BD","#00796B","#3949AB"],"default":"#0277BD"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#0277BD' };
+  }
+}
+</script>
+</body>
+</html>

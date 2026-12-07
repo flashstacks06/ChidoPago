@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Entrar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0277BD}a:hover{color:#01579B}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #10212E; font-family: Inter, system-ui, sans-serif; color: #10212E; display: flex; flex-direction: column">
+  <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 32px 24px">
+    <svg role="img" aria-label="Ícono de ChidoPago" width="88" height="88" viewBox="0 0 112 112">
+      <rect x="0" y="0" width="112" height="112" rx="28" fill="#0277BD"></rect>
+      <rect x="0" y="0" width="112" height="56" rx="28" fill="#0288D1"></rect>
+      <rect x="0" y="28" width="112" height="28" fill="#0288D1"></rect>
+      <path d="M56 18c13 15.5 22 28 22 40.5a22 22 0 0 1-44 0C34 46 43 33.5 56 18z" fill="#FFFFFF"></path>
+      <path d="M45.5 60.5l7.5 7.5 14-15" fill="none" stroke="#0277BD" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path>
+      <circle cx="86" cy="86" r="13" fill="#FFC46B" stroke="#10212E" stroke-width="4"></circle>
+      <path d="M86 79.5v13M82.5 82.5h5a2 2 0 0 1 0 4h-3a2 2 0 0 0 0 4h5" fill="none" stroke="#10212E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+    <div style="font-size: 34px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.5px">Chido<span style="color: #7CC4F2">Pago</span></div>
+    <div style="font-size: 14px; color: #B9C6D0; text-align: center">Cobra con CoDi en tu purificadora</div>
+  </div>
+
+  <form style="display: flex; flex-direction: column; gap: 14px; padding: 28px 24px 36px; background: #FFFFFF; border-radius: 28px 28px 0 0">
+    <h1 style="margin: 0 0 4px; font-size: 22px; font-weight: 800">Entrar</h1>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="correo" style="font-size: 13px; font-weight: 600; color: #4A5A67">Correo</label>
+      <input id="correo" type="email" value="lupita@correo.com" style="height: 48px; box-sizing: border-box; padding: 0 14px; border: 1px solid #C5D0DA; border-radius: 12px; font: inherit; font-size: 15px; color: #10212E">
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="contrasena" style="font-size: 13px; font-weight: 600; color: #4A5A67">Contraseña</label>
+      <input id="contrasena" type="password" value="contrasena" style="height: 48px; box-sizing: border-box; padding: 0 14px; border: 1px solid #C5D0DA; border-radius: 12px; font: inherit; font-size: 15px; color: #10212E">
+    </div>
+    <a href="Main.dc.html" style="height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: #0277BD; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none; margin-top: 6px">Entrar</a>
+    <a href="Tecnico.dc.html" style="height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 14px; border: 1px solid #D5DEE6; color: #10212E; font-size: 15px; font-weight: 600; text-decoration: none">Soy técnico</a>
+    <div style="font-size: 13px; color: #4A5A67; text-align: center">¿No tienes cuenta? <a href="Registro.dc.html">Regístrate</a></div>
+  </form>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

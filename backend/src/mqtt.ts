@@ -1,0 +1,149 @@
+import mqtt from "mqtt";
+import { config } from "./config.js";
+
+const client = mqtt.connect(config.MQTT_URL, {
+  username: config.MQTT_USERNAME,
+  password: config.MQTT_PASSWORD,
+  clientId: "chidopago-backend",
+  clean: false, // sesión persistente
+  reconnectPeriod: 2000,
+});
+
+client.on("error", (e) => console.error("mqtt error", e.message));
+
+export function publishCredit(
+  moduleId: string,
+  msg: { folio: number; pesos: number; transactionId: string },
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    client.publish(
+      `chidopago/${moduleId}/orden/pagada`,
+      JSON.stringify(msg),
+      { qos: 1 },
+      (err) => (err ? reject(err) : resolve()),
+    );
+  });
+}
+
+/** Suscribe a chidopago/+/estado (LWT de cada módulo) y avisa si está en línea. */
+export function onModuleState(cb: (moduleId: string, online: boolean) => void) {
+  client.on("connect", () => client.subscribe("chidopago/+/estado", { qos: 1 }));
+  client.on("message", (topic, payload) => {
+    const m = /^chidopago\/([^/]+)\/estado$/.exec(topic);
+    if (m) cb(m[1], payload.toString().trim() === "online");
+  });
+}
+
+export interface ModuleConfigMsg {
+  version: number;
+  name: string;
+  qr: string | null;
+  minPesos: number;
+  maxPesos: number;
+  /** Monedero: ancho y separación del pulso en ms, y si el contacto es NC. El módulo ignora lo que quede fuera de rango. */
+  pulseOnMs: number;
+  pulseOffMs: number;
+  coinNc: boolean;
+  /** Pantalla: logo monocromo 48x48 en base64 (null = el genérico), color "#RRGGBB" y subtítulo. */
+  logo: string | null;
+  accent: string;
+  tagline: string | null;
+  /** Modo oscuro automático: activo y horas de inicio y fin (0-23, hora local). */
+  darkAuto: boolean;
+  darkFrom: number;
+  darkTo: number;
+}
+
+/** El mensaje de config de un módulo, siempre armado igual (alta, cambios del técnico, reintentos). */
+export function moduleConfigMsg(m: {
+  configVersion: number;
+  name: string;
+  qrString: string | null;
+  minPesos: number;
+  maxPesos: number;
+  pulseOnMs: number;
+  pulseOffMs: number;
+  coinNc: boolean;
+  logo: string | null;
+  accent: string;
+  tagline: string | null;
+  darkAuto: boolean;
+  darkFrom: number;
+  darkTo: number;
+}): ModuleConfigMsg {
+  return {
+    version: m.configVersion,
+    name: m.name,
+    qr: m.qrString,
+    minPesos: m.minPesos,
+    maxPesos: m.maxPesos,
+    pulseOnMs: m.pulseOnMs,
+    pulseOffMs: m.pulseOffMs,
+    coinNc: m.coinNc,
+    logo: m.logo,
+    accent: m.accent,
+    tagline: m.tagline,
+    darkAuto: m.darkAuto,
+    darkFrom: m.darkFrom,
+    darkTo: m.darkTo,
+  };
+}
+
+/** Config retained: el módulo la recibe al conectar y la guarda. Solo se aplica si `version` es mayor. */
+export function publishConfig(moduleId: string, cfg: ModuleConfigMsg): Promise<void> {
+  return new Promise((resolve, reject) => {
+    client.publish(`chidopago/${moduleId}/config`, JSON.stringify(cfg), { qos: 1, retain: true }, (err) =>
+      err ? reject(err) : resolve(),
+    );
+  });
+}
+
+/** Diagnóstico que publica cada módulo cada minuto (señal, tiempo encendido). */
+export function onModuleDiag(
+  cb: (moduleId: string, d: { rssi?: number; up?: number; heap?: number; minheap?: number; fw?: string; rst?: string }) => void,
+) {
+  client.on("connect", () => client.subscribe("chidopago/+/diag", { qos: 0 }));
+  client.on("message", (topic, payload) => {
+    const m = /^chidopago\/([^/]+)\/diag$/.exec(topic);
+    if (!m) return;
+    try {
+      const j = JSON.parse(payload.toString());
+      const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
+      const word = (v: unknown) => (typeof v === "string" && /^[\w.-]{1,16}$/.test(v) ? v : undefined);
+      cb(m[1], { rssi: num(j.rssi), up: num(j.up), heap: num(j.heap), minheap: num(j.minheap), fw: word(j.fw), rst: word(j.rst) });
+    } catch {
+      console.error("diag con JSON inválido", topic);
+    }
+  });
+}
+
+/** Resultado de entrega que publica el módulo: {transactionId, ok}. */
+export function onModuleResult(cb: (moduleId: string, r: { transactionId: string; ok: boolean }) => void) {
+  client.on("connect", () => client.subscribe("chidopago/+/orden/resultado", { qos: 1 }));
+  client.on("message", (topic, payload) => {
+    const m = /^chidopago\/([^/]+)\/orden\/resultado$/.exec(topic);
+    if (!m) return;
+    try {
+      const j = JSON.parse(payload.toString());
+      if (typeof j.transactionId === "string" && typeof j.ok === "boolean") cb(m[1], j);
+    } catch {
+      console.error("resultado con JSON inválido", topic);
+    }
+  });
+}
+
+export interface ModuleEvent {
+  type: "acreditada" | "entregada";
+  folio: number;
+  pesos: number;
+  /** Solo en "entregada": ms desde que el servidor recibió el aviso de pey hasta el último pulso. */
+  deliverMs?: number;
+  at: string;
+}
+
+/** Evento retained para consumidores externos (p. ej. el texto sobre el video de la Jetson). Sin esperar el ack. */
+export function publishEvent(moduleId: string, ev: ModuleEvent): void {
+  client.publish(`chidopago/${moduleId}/eventos`, JSON.stringify(ev), { qos: 1, retain: true }, (err) => {
+    if (err) console.error("no se pudo publicar el evento", moduleId, err.message);
+  });
+}

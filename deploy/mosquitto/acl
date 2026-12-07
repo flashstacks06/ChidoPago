@@ -1,0 +1,18 @@
+# Patrones (valen para todos los usuarios; %u = nombre de usuario = id del módulo).
+# Mínimo privilegio: un módulo solo toca su propio árbol y solo lo necesario.
+pattern read  chidopago/%u/config
+pattern read  chidopago/%u/orden/pagada
+pattern write chidopago/%u/estado
+pattern write chidopago/%u/orden/resultado
+
+# Backend: manda créditos y config, recibe estado y resultados, publica eventos.
+user backend
+topic write chidopago/+/config
+topic write chidopago/+/orden/pagada
+topic write chidopago/+/eventos
+topic read  chidopago/+/estado
+topic read  chidopago/+/orden/resultado
+
+# Jetson: solo lectura de eventos (texto sobre el video).
+user jetson
+topic read chidopago/+/eventos

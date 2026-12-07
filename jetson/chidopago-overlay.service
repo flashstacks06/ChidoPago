@@ -1,0 +1,14 @@
+[Unit]
+Description=ChidoPago: texto del último pago para el video
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/chidopago/jetson.env
+RuntimeDirectory=chidopago
+ExecStart=/usr/bin/python3 /opt/chidopago/jetson/overlay.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

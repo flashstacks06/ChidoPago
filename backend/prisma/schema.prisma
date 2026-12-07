@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PaymentStatus {
+  PAGADA
+  ACREDITADA
+  ENTREGADA
+  POR_RESOLVER
+  REEMBOLSADA
+  ENTREGADA_MANUAL
+}
+
+enum Role {
+  OWNER
+  TECH
+}
+
+model User {
+  id             String   @id @default(cuid())
+  role           Role     @default(OWNER)
+  email          String   @unique
+  passwordHash   String
+  businessName   String
+  name           String?  // nombre de la persona (dueño o técnico)
+  businessNumber String   @unique // ej. CP-48213; el técnico lo escribe al instalar
+  createdAt      DateTime @default(now())
+  modules        Module[]
+}
+
+model Module {
+  id         String    @id // ej. "cp-0001", usado en tópicos MQTT
+  name       String
+  ownerId    String?
+  owner      User?     @relation(fields: [ownerId], references: [id])
+  configVersion Int    @default(1)
+  online     Boolean   @default(false)
+  statusAt   DateTime?
+  peyQrId    String?   @unique
+  qrString   String?
+  minPesos   Int       @default(1)
+  maxPesos   Int       @default(200)
+  // Ajustes del monedero (hacia la máquina). El técnico los cambia por internet o por BLE al instalar.
+  pulseOnMs  Int       @default(50)
+  pulseOffMs Int       @default(50)
+  coinNc     Boolean   @default(false)
+  // Pantalla del módulo: logo propio (monocromo 48x48, 288 bytes en base64), color y subtítulo.
+  logo       String?
+  accent     String    @default("#0277BD")
+  tagline    String?
+  // Modo oscuro automático del Inicio: de darkFrom a darkTo (hora local, 0-23).
+  // Identificador de hardware (MAC en hex): el módulo de fábrica no trae id ni secreto, los recibe al vincularse.
+  deviceUid  String?   @unique
+  // Nombre que le pone el dueño para ubicarlo ("Sucursal Centro"). No cambia el concepto del QR.
+  location   String?
+  darkAuto   Boolean   @default(false)
+  darkFrom   Int       @default(20)
+  darkTo     Int       @default(6)
+  active     Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+  payments   Payment[]
+
+  @@index([ownerId])
+}
+
+model Payment {
+  id            String        @id @default(cuid())
+  folio         Int           @default(autoincrement())
+  transactionId String        @unique
+  moduleId      String
+  module        Module        @relation(fields: [moduleId], references: [id])
+  amount        Decimal       @db.Decimal(12, 2)
+  creditPesos   Int
+  status        PaymentStatus
+  reason        String?
+  // Cobro de prueba del técnico: no pasa por pey y no cuenta en las cifras del dueño.
+  isTest        Boolean       @default(false)
+  datePaid      DateTime
+  deliveredAt   DateTime?
+  raw           Json
+  createdAt     DateTime      @default(now())
+
+  @@index([moduleId, createdAt])
+}
+
+/// Pase de un solo uso para vincular un módulo: lo crea un técnico y llega al módulo por BLE.
+/// Solo se guarda el hash; sirve para un `deviceUid` y vence en minutos.
+model Enrollment {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  deviceUid String
+  ownerId   String
+  techId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([deviceUid])
+}

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Configurar módulo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0277BD}a:hover{color:#01579B}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F7FA; font-family: Inter, system-ui, sans-serif; color: #10212E; display: flex; flex-direction: column; gap: 10px; padding: 12px 20px 20px">
+  <div style="display: flex; align-items: center; gap: 8px">
+    <a href="Tecnico.dc.html" aria-label="Volver" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 22px; color: #10212E">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+    </a>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+      <h1 style="margin: 0; font-size: 22px; font-weight: 800">ChidoPago-001</h1>
+      <div style="font-size: 12px; font-weight: 600; color: #1B7F3B">Conectado por Bluetooth</div>
+    </div>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 14px; background: #E8F5EC">
+    <div style="width: 26px; height: 26px; flex: none; border-radius: 13px; background: #1B7F3B; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+      <div style="font-size: 14px; font-weight: 700; color: #145C2B">Código verificado</div>
+      <div style="font-size: 12px; color: #24402E">Coincide con la pantalla: <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 700">4F2A 91C3</span></div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E3EAF0">
+    <div style="font-size: 15px; font-weight: 800">1 · Wi-Fi</div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="red" style="font-size: 12px; font-weight: 600; color: #4A5A67">Red</label>
+      <select id="red" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #C5D0DA; border-radius: 10px; font: inherit; font-size: 15px; color: #10212E; background: #FFFFFF"><option>Purificadora_Lupita</option><option>INFINITUM_4A2F</option></select>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="clave" style="font-size: 12px; font-weight: 600; color: #4A5A67">Contraseña de la red</label>
+      <input id="clave" type="password" value="contrasena" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #C5D0DA; border-radius: 10px; font: inherit; font-size: 15px; color: #10212E">
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E3EAF0">
+    <div style="font-size: 15px; font-weight: 800">2 · Cliente</div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="negocio" style="font-size: 12px; font-weight: 600; color: #4A5A67">Número de negocio</label>
+        <input id="negocio" value="CP-48213" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #C5D0DA; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 700; color: #10212E">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="sucursal" style="font-size: 12px; font-weight: 600; color: #4A5A67">Sucursal</label>
+        <select id="sucursal" style="height: 44px; box-sizing: border-box; padding: 0 10px; border: 1px solid #C5D0DA; border-radius: 10px; font: inherit; font-size: 15px; color: #10212E; background: #FFFFFF"><option>Centro</option><option>Norte</option><option>Lomas</option></select>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #145C2B"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Purificadora Lupita · le aparecerá en su app</div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E3EAF0">
+    <div style="font-size: 15px; font-weight: 800">3 · Monedero</div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="pulso" style="font-size: 12px; font-weight: 600; color: #4A5A67">Crédito por pulso</label>
+        <input id="pulso" value="$1" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #C5D0DA; border-radius: 10px; font: inherit; font-size: 15px; color: #10212E">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="ancho" style="font-size: 12px; font-weight: 600; color: #4A5A67">Ancho del pulso</label>
+        <input id="ancho" value="50 ms" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #C5D0DA; border-radius: 10px; font: inherit; font-size: 15px; color: #10212E">
+      </div>
+    </div>
+    <button style="height: 44px; border: 1px solid #D5DEE6; border-radius: 10px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; color: #10212E; cursor: pointer">Probar: dar $1 de crédito</button>
+  </div>
+
+  <div style="flex: 1"></div>
+  <a href="Tecnico.dc.html" style="height: 52px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: #0277BD; color: #FFFFFF; font-size: 15px; font-weight: 700; text-decoration: none">Guardar y salir de modo técnico</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

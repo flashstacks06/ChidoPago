@@ -1,0 +1,25 @@
+{
+	email {$ACME_EMAIL}
+	# Solo Let's Encrypt: Mosquitto busca el certificado en la carpeta de este emisor (mosquitto/entrypoint.sh).
+	acme_ca https://acme-v02.api.letsencrypt.org/directory
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+	}
+
+	# La administración NO se expone a internet: se usa por túnel SSH (127.0.0.1:3000).
+	handle /admin* {
+		respond 404
+	}
+
+	# API, webhook de pey, página /demo y socket.io (los websockets pasan solos)
+	handle {
+		reverse_proxy backend:3000
+	}
+}

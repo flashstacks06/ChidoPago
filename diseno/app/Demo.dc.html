@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Demo en vivo de ChidoPago</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#7CC4F2}a:hover{color:#B3DDF8}
+</style>
+</helmet>
+<div style="min-height: 1560px; box-sizing: border-box; background: #10212E; font-family: Inter, system-ui, sans-serif; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; padding: 32px 24px">
+  <div style="width: 100%; max-width: 1140px; display: flex; flex-direction: column; gap: 28px">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+      <div style="font-size: 24px; font-weight: 800">Chido<span style="color: #7CC4F2">Pago</span></div>
+      <div style="display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 16px; background: #1D3547; font-size: 13px; font-weight: 700"><span style="width: 8px; height: 8px; border-radius: 4px; background: #5BD08A"></span>Módulo de demo en línea</div>
+    </header>
+
+    <div style="display: flex; flex-direction: column; gap: 8px; max-width: 760px">
+      <h1 style="margin: 0; font-size: 40px; font-weight: 800; line-height: 1.1">Paga $1 con CoDi y mira cómo la máquina recibe el crédito</h1>
+      <div style="font-size: 17px; color: #B9C6D0; line-height: 1.5">Este es el mismo QR que muestra el módulo instalado en la máquina. El pago es real y se procesa en producción con pey.</div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch">
+      <section style="flex: 1 1 300px; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px; border-radius: 20px; background: #FFFFFF; color: #10212E">
+        <h2 style="margin: 0; align-self: stretch; font-size: 17px; font-weight: 800">1 · Paga desde tu banco</h2>
+        <div style="padding: 8px; border: 3px solid #10212E; border-radius: 14px; display: flex">
+          <svg role="img" aria-label="Código QR de CoDi del módulo de demo" width="220" height="220" viewBox="-1 -1 27 27" shape-rendering="crispEdges"><rect x="-1" y="-1" width="27" height="27" fill="#FFFFFF"></rect><path fill="#10212E" d="M0 0h7v1h-7zM8 0h2v1h-2zM11 0h1v1h-1zM13 0h2v1h-2zM16 0h1v1h-1zM18 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h4v1h-4zM13 1h2v1h-2zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h1v1h-1zM11 2h1v1h-1zM13 2h4v1h-4zM18 2h1v1h-1zM20 2h3v1h-3zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM14 3h3v1h-3zM18 3h1v1h-1zM20 3h3v1h-3zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h2v1h-2zM12 4h2v1h-2zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h3v1h-3zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM12 5h1v1h-1zM14 5h2v1h-2zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h7v1h-7zM8 7h1v1h-1zM10 7h1v1h-1zM15 7h1v1h-1zM2 8h1v1h-1zM6 8h1v1h-1zM8 8h1v1h-1zM13 8h2v1h-2zM16 8h5v1h-5zM22 8h3v1h-3zM1 9h2v1h-2zM8 9h3v1h-3zM13 9h4v1h-4zM19 9h4v1h-4zM4 10h1v1h-1zM6 10h1v1h-1zM10 10h3v1h-3zM14 10h11v1h-11zM2 11h4v1h-4zM7 11h1v1h-1zM10 11h1v1h-1zM12 11h4v1h-4zM17 11h2v1h-2zM21 11h1v1h-1zM23 11h1v1h-1zM3 12h4v1h-4zM10 12h2v1h-2zM18 12h1v1h-1zM20 12h5v1h-5zM2 13h1v1h-1zM7 13h5v1h-5zM18 13h1v1h-1zM24 13h1v1h-1zM1 14h1v1h-1zM4 14h3v1h-3zM9 14h3v1h-3zM14 14h1v1h-1zM18 14h1v1h-1zM20 14h2v1h-2zM1 15h1v1h-1zM4 15h2v1h-2zM7 15h2v1h-2zM10 15h3v1h-3zM14 15h2v1h-2zM18 15h1v1h-1zM23 15h2v1h-2zM0 16h2v1h-2zM3 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM12 16h1v1h-1zM14 16h8v1h-8zM9 17h1v1h-1zM16 17h1v1h-1zM20 17h5v1h-5zM0 18h7v1h-7zM8 18h1v1h-1zM12 18h1v1h-1zM15 18h2v1h-2zM18 18h1v1h-1zM20 18h1v1h-1zM24 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM8 19h1v1h-1zM10 19h3v1h-3zM14 19h1v1h-1zM16 19h1v1h-1zM20 19h2v1h-2zM0 20h1v1h-1zM2 20h3v1h-3zM6 20h1v1h-1zM8 20h3v1h-3zM12 20h3v1h-3zM16 20h5v1h-5zM22 20h2v1h-2zM0 21h1v1h-1zM2 21h3v1h-3zM6 21h1v1h-1zM8 21h2v1h-2zM13 21h1v1h-1zM15 21h1v1h-1zM17 21h2v1h-2zM21 21h2v1h-2zM24 21h1v1h-1zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h1v1h-1zM8 22h6v1h-6zM15 22h1v1h-1zM17 22h5v1h-5zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM15 23h1v1h-1zM19 23h1v1h-1zM23 23h2v1h-2zM0 24h7v1h-7zM8 24h3v1h-3zM12 24h3v1h-3zM18 24h7v1h-7z"></path></svg>
+        </div>
+        <ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.4; align-self: stretch">
+          <li>Escanea el QR con la app de tu banco (CoDi).</li>
+          <li>Escribe <strong>$1</strong> y confirma.</li>
+          <li>Mira la pantalla y la cámara.</li>
+        </ol>
+      </section>
+
+      <section style="flex: 1 1 300px; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px; border-radius: 20px; background: #1D3547">
+        <div style="align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+          <h2 style="margin: 0; font-size: 17px; font-weight: 800">2 · La pantalla del módulo</h2>
+          <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #5BD08A"><span style="width: 8px; height: 8px; border-radius: 4px; background: #5BD08A"></span>En vivo</div>
+        </div>
+        <div role="img" aria-label="Réplica en vivo de la pantalla del módulo mostrando pago recibido" style="width: 240px; height: 360px; box-sizing: border-box; border: 8px solid #0B1620; border-radius: 14px; background: #FFFFFF; color: #10212E; display: flex; flex-direction: column">
+          <div style="display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid #E3EAF0">
+            <div style="width: 20px; height: 20px; border-radius: 6px; background: #0277BD"></div>
+            <div style="font-size: 11px; font-weight: 700">Demo ChidoPago</div>
+          </div>
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12px">
+            <div style="width: 64px; height: 64px; border-radius: 32px; background: #1B7F3B; display: flex; align-items: center; justify-content: center">
+              <svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+            </div>
+            <div style="font-size: 19px; font-weight: 800">¡Pago recibido!</div>
+            <div style="font-size: 11px; color: #4A5A67">$1 · Folio #1302</div>
+            <div style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: 10px; background: #E8F5EC; font-size: 11px; line-height: 1.35; color: #145C2B"><strong>Tienes $1 de crédito</strong><br>Elige tu producto en la máquina.</div>
+          </div>
+        </div>
+        <div style="font-size: 13px; color: #B9C6D0; text-align: center; line-height: 1.4">Se dibuja con los mismos mensajes que recibe el módulo físico.</div>
+      </section>
+
+      <section style="flex: 1 1 300px; display: flex; flex-direction: column; border-radius: 20px; background: #FFFFFF; color: #10212E">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 20px 20px 14px; border-bottom: 1px solid #E3EAF0"><h2 style="margin: 0; font-size: 17px; font-weight: 800">3 · Pagos en vivo</h2><span style="font-size: 12px; color: #4A5A67">Se actualiza solo</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 14px 20px; border-bottom: 1px solid #EEF2F5; background: #F2FBF5">
+          <div style="font-size: 15px; font-weight: 700">$1 recibido · Folio #1302</div>
+          <div style="font-size: 13px; font-weight: 700; color: #145C2B">Crédito entregado en 1.8 s</div>
+          <div style="font-size: 12px; color: #4A5A67">CoDi → aviso de pey → servidor → módulo → máquina</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 14px 20px; border-bottom: 1px solid #EEF2F5">
+          <div style="font-size: 15px; font-weight: 700">$1 recibido · Folio #1301</div>
+          <div style="font-size: 13px; color: #4A5A67">Hace 4 min · crédito en 2.1 s</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 14px 20px">
+          <div style="font-size: 15px; font-weight: 700">$1 recibido · Folio #1300</div>
+          <div style="font-size: 13px; color: #4A5A67">Hace 22 min · crédito en 1.9 s</div>
+        </div>
+      </section>
+    </div>
+
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+        <h2 style="margin: 0; font-size: 20px; font-weight: 800">4 · La máquina, en cámara</h2>
+        <div style="font-size: 13px; color: #B9C6D0">En vivo de 10:00 a 20:00 (hora del centro). Fuera de horario verás el video.</div>
+      </div>
+      <div style="position: relative; aspect-ratio: 16 / 9; border-radius: 20px; background: #1D3547; border: 1.5px dashed #4A6378; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #B9C6D0; text-align: center; padding: 16px">
+        <div style="position: absolute; top: 16px; left: 16px; display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px; background: #B3261E; color: #FFFFFF; font-size: 12px; font-weight: 800; letter-spacing: 0.5px">● EN VIVO</div>
+        <svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#7CC4F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"></rect><path d="M16 10l6-3v10l-6-3"></path></svg>
+        <div style="font-size: 16px; font-weight: 700; color: #FFFFFF">[VIDEO DE YOUTUBE LIVE DESDE LA JETSON]</div>
+        <div style="font-size: 13px">Cámara USB apuntando a la pantalla, los botones y la salida de agua</div>
+        <div style="position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; justify-content: center">
+          <div style="padding: 10px 16px; border-radius: 10px; background: rgba(11, 22, 32, 0.85); color: #FFFFFF; font-size: 15px; font-weight: 700">✓ $1 recibido · Folio #1302 · crédito en 1.8 s</div>
+        </div>
+      </div>
+      <div style="font-size: 13px; color: #B9C6D0">El texto de abajo lo escribe la Jetson sobre el video en el momento en que llega cada pago.</div>
+    </section>
+
+    <footer style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid #1D3547; font-size: 13px; color: #B9C6D0">
+      <span>Hackatón México 2026 · Proyecto ChidoPago</span>
+      <span>¿Sin CoDi a la mano? Mira el <a href="#">video de 3 minutos</a></span>
+    </footer>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Reportar un problema</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0277BD}a:hover{color:#01579B}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F7FA; font-family: Inter, system-ui, sans-serif; color: #10212E; display: flex; flex-direction: column; gap: 14px; padding: 12px 20px 20px">
+  <div style="display: flex; align-items: center; gap: 8px">
+    <a href="Modulo.dc.html" aria-label="Volver" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 22px; color: #10212E">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+    </a>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+      <h1 style="margin: 0; font-size: 22px; font-weight: 800">Reportar un problema</h1>
+      <div style="font-size: 12px; color: #4A5A67">Máquina de la entrada · Sucursal Centro</div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="font-size: 14px; font-weight: 700">¿Qué está pasando?</div>
+    <sc-for list="{{problemas}}" as="p" hint-placeholder-count="5">
+      <button onClick="{{p.pick}}" style="min-height: 50px; display: flex; align-items: center; gap: 12px; padding: 0 14px; border-radius: 12px; border: {{p.borde}}; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; color: #10212E; text-align: left; cursor: pointer">
+        <span style="width: 18px; height: 18px; flex: none; box-sizing: border-box; border-radius: 9px; border: {{p.punto}}"></span>{{p.texto}}</button>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <label for="detalle" style="font-size: 14px; font-weight: 700">Cuéntanos más (opcional)</label>
+    <textarea id="detalle" rows="3" style="box-sizing: border-box; padding: 10px 12px; border: 1px solid #C5D0DA; border-radius: 12px; font: inherit; font-size: 14px; color: #10212E; resize: none">Desde ayer en la tarde los clientes pagan y no les da agua.</textarea>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="font-size: 14px; font-weight: 700">¿Cuándo puede ir el técnico?</div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{horarios}}" as="h" hint-placeholder-count="3">
+        <button onClick="{{h.pick}}" style="height: 44px; border-radius: 12px; border: {{h.borde}}; background: {{h.fondo}}; font: inherit; font-size: 13px; font-weight: 700; color: {{h.color}}; cursor: pointer">{{h.texto}}</button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="flex: 1"></div>
+  <div style="font-size: 12px; color: #4A5A67; text-align: center">Se asigna al técnico de tu zona y te avisamos la cita.</div>
+  <a href="Cita.dc.html" style="height: 52px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: #0277BD; color: #FFFFFF; font-size: 15px; font-weight: 700; text-decoration: none">Pedir visita técnica</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { problema: 0, horario: 0 };
+  }
+  renderVals() {
+    const textos = ['Pagan con CoDi y no da crédito', 'La pantalla está apagada o sin internet', 'No acepta monedas', 'Se trabó o hace ruido', 'Otro'];
+    const hs = ['Lo antes posible', 'Mañana', 'Por la tarde'];
+    const on = '2px solid #0277BD';
+    const off = '1px solid #D5DEE6';
+    return {
+      problemas: textos.map((t, i) => ({ texto: t, borde: i === this.state.problema ? on : off, punto: i === this.state.problema ? '6px solid #0277BD' : '2px solid #8796A3', pick: () => this.setState({ problema: i }) })),
+      horarios: hs.map((t, i) => ({ texto: t, borde: i === this.state.horario ? 'none' : off, fondo: i === this.state.horario ? '#10212E' : '#FFFFFF', color: i === this.state.horario ? '#FFFFFF' : '#10212E', pick: () => this.setState({ horario: i }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

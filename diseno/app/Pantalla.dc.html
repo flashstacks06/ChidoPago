@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Personalizar pantalla</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0277BD}a:hover{color:#01579B}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F7FA; font-family: Inter, system-ui, sans-serif; color: #10212E; display: flex; flex-direction: column; gap: 12px; padding: 12px 20px 20px">
+  <div style="display: flex; align-items: center; gap: 8px">
+    <a href="Modulo.dc.html" aria-label="Volver" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 22px; color: #10212E">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 22px; font-weight: 800">Pantalla del módulo</h1>
+  </div>
+
+  <div style="display: flex; gap: 14px; align-items: center">
+    <div role="img" aria-label="Vista previa de la pantalla del módulo" style="width: 124px; height: 186px; flex: none; box-sizing: border-box; border: 6px solid #10212E; border-radius: 12px; background: #FFFFFF; display: flex; flex-direction: column; gap: 6px; padding: 6px">
+      <div style="display: flex; align-items: center; gap: 5px">
+        <sc-if value="{{generico}}" hint-placeholder-val="{{ true }}"><div style="width: 18px; height: 18px; border-radius: 5px; background: {{color}}"></div></sc-if>
+        <sc-if value="{{propio}}" hint-placeholder-val="{{ false }}"><div style="width: 18px; height: 18px; box-sizing: border-box; border-radius: 5px; border: 1.5px dashed #8796A3"></div></sc-if>
+        <div style="font-size: 7px; font-weight: 800">Purificadora Lupita</div>
+      </div>
+      <div style="display: flex; gap: 5px">
+        <div style="width: 56px; height: 56px; flex: none; box-sizing: border-box; border: 1.5px solid #10212E; border-radius: 5px; background: repeating-linear-gradient(90deg, #10212E 0 4px, #FFFFFF 4px 7px), #FFFFFF; opacity: 0.85"></div>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+          <div style="height: 24px; border: 1px solid #D5DEE6; border-radius: 4px; font-size: 9px; font-weight: 800; color: {{color}}; display: flex; align-items: flex-end; justify-content: flex-end; padding: 2px">$15</div>
+          <div style="height: 24px; border: 1px solid #D5DEE6; border-radius: 4px; font-size: 9px; font-weight: 800; color: {{color}}; display: flex; align-items: flex-end; justify-content: flex-end; padding: 2px">$8</div>
+        </div>
+      </div>
+      <div style="flex: 1; border-radius: 5px; background: #F1F5F8; display: flex; flex-direction: column; gap: 4px; padding: 5px">
+        <div style="height: 4px; width: 80%; border-radius: 2px; background: {{color}}"></div>
+        <div style="height: 4px; width: 60%; border-radius: 2px; background: {{color}}"></div>
+        <div style="height: 4px; width: 70%; border-radius: 2px; background: {{color}}"></div>
+      </div>
+    </div>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+      <div style="font-size: 15px; font-weight: 700">Así se verá</div>
+      <div style="font-size: 13px; color: #4A5A67; line-height: 1.4">Los cambios se envían a todos tus módulos al guardar.</div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="font-size: 13px; font-weight: 700; color: #4A5A67">Logo</div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <button onClick="{{pickGenerico}}" style="height: 48px; border-radius: 12px; border: {{bordeGenerico}}; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; color: #10212E; cursor: pointer">Genérico</button>
+      <button onClick="{{pickPropio}}" style="height: 48px; border-radius: 12px; border: {{bordePropio}}; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; color: #10212E; cursor: pointer">Subir mi logo</button>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="font-size: 13px; font-weight: 700; color: #4A5A67">Color</div>
+    <div style="display: flex; gap: 12px">
+      <sc-for list="{{colores}}" as="c" hint-placeholder-count="4">
+        <button aria-label="{{c.nombre}}" onClick="{{c.pick}}" style="width: 44px; height: 44px; border-radius: 22px; border: 3px solid {{c.anillo}}; background: {{c.hex}}; cursor: pointer; box-shadow: inset 0 0 0 3px #FFFFFF"></button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <label for="nombre" style="font-size: 13px; font-weight: 700; color: #4A5A67">Nombre en pantalla y concepto de CoDi</label>
+    <input id="nombre" value="Purificadora Lupita" maxlength="40" style="height: 46px; box-sizing: border-box; padding: 0 14px; border: 1px solid #C5D0DA; border-radius: 12px; font: inherit; font-size: 15px; color: #10212E; background: #FFFFFF">
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="font-size: 13px; font-weight: 700; color: #4A5A67">Precios de referencia</div>
+    <div style="display: flex; flex-direction: column; border-radius: 14px; background: #FFFFFF; border: 1px solid #E3EAF0">
+      <div style="display: flex; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid #E3EAF0; font-size: 14px"><span>Garrafón · 20 L</span><span style="font-weight: 800">$15</span></div>
+      <div style="display: flex; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid #E3EAF0; font-size: 14px"><span>Medio · 10 L</span><span style="font-weight: 800">$8</span></div>
+      <button style="height: 44px; border: none; background: none; font: inherit; font-size: 14px; font-weight: 700; color: #0277BD; cursor: pointer">+ Agregar producto</button>
+    </div>
+  </div>
+
+  <div style="flex: 1"></div>
+  <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #4A5A67; line-height: 1.35">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A5A67" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"></path></svg>
+    <span>Se envía por internet. 2 de 3 módulos al día · Lomas se actualiza cuando vuelva su internet.</span>
+  </div>
+  <button style="height: 52px; flex: none; border: none; border-radius: 14px; background: #0277BD; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer">Guardar y enviar a módulos</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { color: '#0277BD', logo: 'generico' };
+  }
+  renderVals() {
+    const lista = [
+      { hex: '#0277BD', nombre: 'Azul' },
+      { hex: '#00796B', nombre: 'Verde agua' },
+      { hex: '#3949AB', nombre: 'Índigo' },
+      { hex: '#AD1457', nombre: 'Rosa' }
+    ];
+    const sel = '2px solid #0277BD';
+    const off = '1px solid #D5DEE6';
+    const propio = this.state.logo === 'propio';
+    return {
+      color: this.state.color,
+      propio: propio,
+      generico: !propio,
+      bordeGenerico: propio ? off : sel,
+      bordePropio: propio ? sel : off,
+      pickGenerico: () => this.setState({ logo: 'generico' }),
+      pickPropio: () => this.setState({ logo: 'propio' }),
+      colores: lista.map((c) => ({ ...c, anillo: c.hex === this.state.color ? '#10212E' : 'transparent', pick: () => this.setState({ color: c.hex }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

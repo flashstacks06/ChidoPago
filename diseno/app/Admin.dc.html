@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Panel ChidoPago</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0277BD}a:hover{color:#01579B}
+</style>
+</helmet>
+<div style="min-height: 900px; box-sizing: border-box; background: #F4F7FA; font-family: Inter, system-ui, sans-serif; color: #10212E; display: flex; flex-wrap: wrap">
+  <nav aria-label="Panel" style="flex: 1 1 220px; box-sizing: border-box; background: #10212E; color: #FFFFFF; display: flex; flex-direction: column; gap: 6px; padding: 24px 16px">
+    <div style="font-size: 22px; font-weight: 800; padding: 0 8px 18px">Chido<span style="color: #7CC4F2">Pago</span> <span style="font-size: 12px; font-weight: 600; color: #B9C6D0">admin</span></div>
+    <a href="#" style="padding: 10px 12px; border-radius: 10px; background: #1D3547; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none">Resumen</a>
+    <a href="#" style="padding: 10px 12px; border-radius: 10px; color: #C9D3DB; font-size: 14px; font-weight: 600; text-decoration: none">Citas</a>
+    <a href="#" style="padding: 10px 12px; border-radius: 10px; color: #C9D3DB; font-size: 14px; font-weight: 600; text-decoration: none">Técnicos y zonas</a>
+    <a href="#" style="padding: 10px 12px; border-radius: 10px; color: #C9D3DB; font-size: 14px; font-weight: 600; text-decoration: none">Negocios</a>
+    <a href="#" style="padding: 10px 12px; border-radius: 10px; color: #C9D3DB; font-size: 14px; font-weight: 600; text-decoration: none">Módulos</a>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px; padding: 32px; max-width: 1220px">
+    <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+      <h1 style="margin: 0; font-size: 28px; font-weight: 800">Resumen</h1>
+      <div style="font-size: 14px; color: #4A5A67">Sábado 5 de diciembre</div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E3EAF0"><div style="font-size: 13px; color: #4A5A67">Negocios activos</div><div style="font-size: 30px; font-weight: 800">18</div></div>
+      <div style="display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E3EAF0"><div style="font-size: 13px; color: #4A5A67">Módulos en línea</div><div style="font-size: 30px; font-weight: 800">41 <span style="font-size: 16px; color: #4A5A67">de 44</span></div></div>
+      <div style="display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E3EAF0"><div style="font-size: 13px; color: #4A5A67">Cobrado hoy con CoDi</div><div style="font-size: 30px; font-weight: 800">$28,430</div></div>
+      <div style="display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 16px; background: #FFF3E3; border: 1px solid #F5C995"><div style="font-size: 13px; color: #8A3F00; font-weight: 600">Citas sin asignar</div><div style="font-size: 30px; font-weight: 800">2</div></div>
+    </div>
+
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 18px; font-weight: 800">Citas sin asignar</h2>
+      <div style="overflow-x: auto; border-radius: 16px; background: #FFFFFF; border: 1px solid #E3EAF0">
+        <table style="width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14px">
+          <thead>
+            <tr style="text-align: left; color: #4A5A67; font-size: 12px">
+              <th style="padding: 12px 16px; font-weight: 700; border-bottom: 1px solid #E3EAF0">Negocio</th>
+              <th style="padding: 12px 16px; font-weight: 700; border-bottom: 1px solid #E3EAF0">Zona</th>
+              <th style="padding: 12px 16px; font-weight: 700; border-bottom: 1px solid #E3EAF0">Problema</th>
+              <th style="padding: 12px 16px; font-weight: 700; border-bottom: 1px solid #E3EAF0">Espera</th>
+              <th style="padding: 12px 16px; font-weight: 700; border-bottom: 1px solid #E3EAF0">Asignar a</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding: 12px 16px; border-bottom: 1px solid #EEF2F5"><div style="font-weight: 700">Agua Bendita</div><div style="font-size: 12px; color: #4A5A67">Sucursal Sur · ChidoPago-022</div></td>
+              <td style="padding: 12px 16px; border-bottom: 1px solid #EEF2F5">Sur</td>
+              <td style="padding: 12px 16px; border-bottom: 1px solid #EEF2F5">No acepta monedas</td>
+              <td style="padding: 12px 16px; border-bottom: 1px solid #EEF2F5; color: #8A3F00; font-weight: 700">2 h</td>
+              <td style="padding: 12px 16px; border-bottom: 1px solid #EEF2F5"><div style="display: flex; gap: 8px"><select aria-label="Técnico para Agua Bendita" style="height: 38px; padding: 0 8px; border: 1px solid #C5D0DA; border-radius: 8px; font: inherit; font-size: 13px"><option>Pedro Sánchez (Sur)</option><option>Mario López (Centro)</option></select><button style="height: 38px; padding: 0 14px; border: none; border-radius: 8px; background: #0277BD; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">Asignar</button></div></td>
+            </tr>
+            <tr>
+              <td style="padding: 12px 16px"><div style="font-weight: 700">Purificadora El Oasis</div><div style="font-size: 12px; color: #4A5A67">Matriz · ChidoPago-031</div></td>
+              <td style="padding: 12px 16px">Norte</td>
+              <td style="padding: 12px 16px">Pantalla apagada</td>
+              <td style="padding: 12px 16px; color: #4A5A67">25 min</td>
+              <td style="padding: 12px 16px"><div style="display: flex; gap: 8px"><select aria-label="Técnico para El Oasis" style="height: 38px; padding: 0 8px; border: 1px solid #C5D0DA; border-radius: 8px; font: inherit; font-size: 13px"><option>Juan Pérez (Norte)</option><option>Mario López (Centro)</option></select><button style="height: 38px; padding: 0 14px; border: none; border-radius: 8px; background: #0277BD; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">Asignar</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between">
+        <h2 style="margin: 0; font-size: 18px; font-weight: 800">Técnicos por zona</h2>
+        <button style="height: 40px; padding: 0 14px; border: 1px solid #D5DEE6; border-radius: 10px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; color: #10212E; cursor: pointer">+ Dar de alta técnico</button>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E3EAF0">
+          <div style="font-size: 12px; font-weight: 700; color: #4A5A67; letter-spacing: 0.5px">ZONA CENTRO</div>
+          <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 700">Mario López</span><span style="color: #4A5A67">2 citas el lunes</span></div>
+          <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 700">Ana Torres</span><span style="color: #4A5A67">Libre</span></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E3EAF0">
+          <div style="font-size: 12px; font-weight: 700; color: #4A5A67; letter-spacing: 0.5px">ZONA NORTE</div>
+          <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 700">Juan Pérez</span><span style="color: #4A5A67">1 cita hoy</span></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E3EAF0">
+          <div style="font-size: 12px; font-weight: 700; color: #4A5A67; letter-spacing: 0.5px">ZONA SUR</div>
+          <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 700">Pedro Sánchez</span><span style="color: #4A5A67">Libre</span></div>
+        </div>
+      </div>
+      <div style="font-size: 13px; color: #4A5A67">Las citas se asignan solas al técnico libre de la zona. Aquí aparecen solo las que nadie aceptó en 20 minutos.</div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

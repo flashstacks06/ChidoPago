@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Administrar módulo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0277BD}a:hover{color:#01579B}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F7FA; font-family: Inter, system-ui, sans-serif; color: #10212E; display: flex; flex-direction: column; gap: 12px; padding: 12px 20px 20px">
+  <div style="display: flex; align-items: center; gap: 8px">
+    <a href="Modulo.dc.html" aria-label="Volver" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 22px; color: #10212E">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+    </a>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+      <h1 style="margin: 0; font-size: 22px; font-weight: 800">Administrar módulo</h1>
+      <div style="font-size: 12px; color: #4A5A67">ChidoPago-001 · firmware 1.0.0</div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E3EAF0">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="nombre" style="font-size: 12px; font-weight: 600; color: #4A5A67">Nombre</label>
+      <input id="nombre" value="Máquina de la entrada" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #C5D0DA; border-radius: 10px; font: inherit; font-size: 15px; color: #10212E">
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="sucursal" style="font-size: 12px; font-weight: 600; color: #4A5A67">Sucursal</label>
+      <select id="sucursal" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #C5D0DA; border-radius: 10px; font: inherit; font-size: 15px; color: #10212E; background: #FFFFFF"><option>Centro</option><option>Norte</option><option>Lomas</option></select>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; border-radius: 14px; background: #FFFFFF; border: 1px solid #E3EAF0">
+    <button style="height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 14px; border: none; border-bottom: 1px solid #E3EAF0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: #10212E; text-align: left; cursor: pointer">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4A5A67" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"></path></svg>
+      <span style="flex: 1">Reiniciar módulo</span></button>
+    <button style="height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 14px; border: none; border-bottom: 1px solid #E3EAF0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: #10212E; text-align: left; cursor: pointer">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4A5A67" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>
+      <span style="flex: 1">Buscar actualización</span><span style="font-size: 12px; color: #4A5A67; font-weight: 400">Al día</span></button>
+    <div style="display: flex; align-items: flex-start; gap: 12px; padding: 14px; font-size: 13px; color: #4A5A67; line-height: 1.4">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4A5A67" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M7 7l10 10-5 5V2l5 5L7 17"></path></svg>
+      <span>Para configurarlo, cualquier técnico mantiene presionado el botón interno del módulo. Solo se puede con acceso físico a la máquina.</span>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; padding: 12px 14px 4px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E3EAF0">
+    <div style="display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 8px">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 800">Historial de cambios</h2>
+      <a href="#" style="font-size: 13px; font-weight: 600">Ver todo</a>
+    </div>
+      <div style="display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-top: 1px solid #EEF2F5">
+        <div style="width: 8px; height: 8px; flex: none; margin-top: 6px; border-radius: 4px; background: #8796A3"></div>
+        <div style="flex: 1; font-size: 13px; line-height: 1.35"><span style="font-weight: 700">Mario López</span> cambió la red Wi-Fi</div>
+        <div style="font-size: 12px; color: #4A5A67; white-space: nowrap">4 dic, 10:32</div>
+      </div>
+      <div style="display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-top: 1px solid #EEF2F5">
+        <div style="width: 8px; height: 8px; flex: none; margin-top: 6px; border-radius: 4px; background: #8796A3"></div>
+        <div style="flex: 1; font-size: 13px; line-height: 1.35"><span style="font-weight: 700">Mario López</span> probó $1 de crédito</div>
+        <div style="font-size: 12px; color: #4A5A67; white-space: nowrap">4 dic, 10:35</div>
+      </div>
+      <div style="display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-top: 1px solid #EEF2F5">
+        <div style="width: 8px; height: 8px; flex: none; margin-top: 6px; border-radius: 4px; background: #8796A3"></div>
+        <div style="flex: 1; font-size: 13px; line-height: 1.35"><span style="font-weight: 700">Tú</span> cambiaste el color de la pantalla</div>
+        <div style="font-size: 12px; color: #4A5A67; white-space: nowrap">3 dic, 18:10</div>
+      </div>
+      <div style="display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-top: 1px solid #EEF2F5">
+        <div style="width: 8px; height: 8px; flex: none; margin-top: 6px; border-radius: 4px; background: #8796A3"></div>
+        <div style="flex: 1; font-size: 13px; line-height: 1.35"><span style="font-weight: 700">Juan Pérez</span> instaló y vinculó el módulo</div>
+        <div style="font-size: 12px; color: #4A5A67; white-space: nowrap">1 dic, 12:05</div>
+      </div>
+  </div>
+
+  <div style="flex: 1"></div>
+
+  <sc-if value="{{normal}}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="font-size: 12px; color: #4A5A67; line-height: 1.4">Desvincular sirve para cambiar el módulo de dueño o retirarlo. Tu historial de pagos se conserva.</div>
+      <button onClick="{{pedir}}" style="height: 52px; border: 1.5px solid #B3261E; border-radius: 14px; background: #FFFFFF; color: #B3261E; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer">Desvincular módulo</button>
+    </div>
+  </sc-if>
+  <sc-if value="{{confirmando}}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; background: #FDECEA; border: 1px solid #F2B8B5">
+      <div style="font-size: 16px; font-weight: 800; color: #8C1D18">¿Desvincular ChidoPago-001?</div>
+      <div style="font-size: 13px; color: #410E0B; line-height: 1.45">Dejará de cobrar con CoDi y su QR se desactiva. La máquina sigue funcionando con monedas. Para volver a usarlo, un técnico debe vincularlo otra vez.</div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <button onClick="{{cancelar}}" style="height: 48px; border: 1px solid #D5DEE6; border-radius: 12px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; color: #10212E; cursor: pointer">Cancelar</button>
+        <button onClick="{{confirmar}}" style="height: 48px; border: none; border-radius: 12px; background: #B3261E; font: inherit; font-size: 14px; font-weight: 700; color: #FFFFFF; cursor: pointer">Sí, desvincular</button>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{hecho}}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E3EAF0">
+      <div style="font-size: 16px; font-weight: 800">Módulo desvinculado</div>
+      <div style="font-size: 13px; color: #4A5A67; line-height: 1.45">Su pantalla ya muestra "Sin vincular · solo monedas".</div>
+      <a href="Modulos.dc.html" style="height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #0277BD; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none">Volver a mis módulos</a>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { paso: 'normal' };
+  }
+  renderVals() {
+    const p = this.state.paso;
+    return {
+      normal: p === 'normal',
+      confirmando: p === 'confirmando',
+      hecho: p === 'hecho',
+      pedir: () => this.setState({ paso: 'confirmando' }),
+      cancelar: () => this.setState({ paso: 'normal' }),
+      confirmar: () => this.setState({ paso: 'hecho' })
+    };
+  }
+}
+</script>
+</body>
+</html>

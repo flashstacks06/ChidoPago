@@ -1,0 +1,15 @@
+.DS_Store
+.env
+secrets.h
+node_modules/
+dist/
+build/
+.pio/
+.dart_tool/
+.idea/
+*.iml
+local.properties
+__pycache__/
+*.bak
+firmware/test/host/test_logic
+maqueta/test/host/test_logic

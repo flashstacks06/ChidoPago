@@ -1,0 +1,13 @@
+[Unit]
+Description=ChidoPago: transmisión a YouTube Live
+After=chidopago-overlay.service network-online.target
+Requires=chidopago-overlay.service
+
+[Service]
+EnvironmentFile=/etc/chidopago/jetson.env
+ExecStart=/opt/chidopago/jetson/stream.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
