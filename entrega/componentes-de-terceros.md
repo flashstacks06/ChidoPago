@@ -43,6 +43,3 @@
 
 ## Hardware
 ESP32-S3 Super Mini, pantalla TFT SPI, optoacopladores 4N25, convertidor 12→5 V, NVIDIA Jetson Orin Nano y cámara.
-
-## Herramientas de IA
-Se usó Claude Code (Anthropic) como asistente de programación y diseño técnico.
