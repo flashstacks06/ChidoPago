@@ -13,6 +13,7 @@
 static WiFiClientSecure tls;
 static PubSubClient mqtt(tls);
 static Net::Handler hPaid, hConfig;
+static const char* T_SERVER = "chidopago/servidor/estado";  // retained: "online" | "offline"
 
 // Contadores para el diagnóstico: por qué se cae la conexión es justo lo que no se ve desde el servidor.
 static volatile uint32_t wifiDisc = 0;  // veces que el Wi-Fi perdió al router
@@ -45,12 +46,13 @@ void Net::begin(Handler onPaid, Handler onConfig) {
   tls.setTimeout(8);
   mqtt.setServer(MQTT_HOST, MQTT_PORT);
   mqtt.setBufferSize(2048);
-  mqtt.setKeepAlive(30);
-  mqtt.setCallback([](char* topic, uint8_t* payload, unsigned int len) {
+  mqtt.setKeepAlive(15);  // el servidor nota que se apagó en ~23 s
+  mqtt.setCallback([this](char* topic, uint8_t* payload, unsigned int len) {
     // PubSubClient manda el PUBACK al volver de este callback: lo que haya que
     // persistir (crédito pendiente) debe quedar guardado antes de regresar.
     if (strcmp(topic, T_PAGADA) == 0 && hPaid) hPaid((const char*)payload, len);
     else if (strcmp(topic, T_CONFIG) == 0 && hConfig) hConfig((const char*)payload, len);
+    else if (strcmp(topic, T_SERVER) == 0) onServerState((const char*)payload, len);
   });
   lastOk_ = millis();
 }
@@ -94,7 +96,20 @@ bool Net::connectMqtt() {
   lastDiag_ = millis();
   mqtt.subscribe(T_CONFIG, 1);
   mqtt.subscribe(T_PAGADA, 1);
+  serverDownAt_ = 0;
+  serverSeen_ = false;
+  mqtt.subscribe(T_SERVER, 1);
   return true;
+}
+
+void Net::onServerState(const char* payload, unsigned int len) {
+  bool down = len == 7 && memcmp(payload, "offline", 7) == 0;
+  uint32_t now = millis();
+  // Si ya estaba caído al conectarnos no hay nada que esperar; si cae después, corre la misma gracia que sin internet
+  // (un reinicio del backend no debe hacer parpadear la pantalla).
+  if (!down) serverDownAt_ = 0;
+  else if (!serverDownAt_) serverDownAt_ = (serverSeen_ ? now : now - OFFLINE_GRACE_MS - 1) | 1;
+  serverSeen_ = true;
 }
 
 void Net::loop() {
@@ -160,12 +175,16 @@ bool Net::publishResult(uint32_t folio, const char* txid, uint32_t pulses, bool 
   return mqtt.publish(T_RESULTADO, msg);
 }
 
-void Net::setWifi(const char* ssid, const char* pass) {
+void Net::saveWifi(const char* ssid, const char* pass) {
   Preferences p;
   p.begin("cp", false);
   p.putString("ssid", ssid);
   p.putString("pass", pass);
   p.end();
+}
+
+void Net::setWifi(const char* ssid, const char* pass) {
+  saveWifi(ssid, pass);
   WiFi.disconnect();
   WiFi.begin(ssid, pass);
   lastTry_ = 0;
@@ -179,6 +198,8 @@ void Net::forgetWifi() {
   p.end();
   WiFi.disconnect();
 }
+
+int Net::wifiReasonCode() { return wifiReason; }
 
 const char* Net::wifiState() {
   switch (WiFi.status()) {

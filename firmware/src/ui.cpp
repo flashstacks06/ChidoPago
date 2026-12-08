@@ -1,7 +1,17 @@
 #include "ui.h"
+#ifdef UI_HOST
+#include <lgfx/v1/LGFX_Sprite.hpp>
+using lgfx::LGFX_Sprite;
+#else
 #include <LovyanGFX.hpp>
+#endif
 #include <lgfx/utility/lgfx_qrcode.h>
+#include <string>
+#include "fonts_inter.h"
 
+#ifdef UI_HOST
+LGFX_Sprite tft;  // vista previa en la computadora (test/ui_preview)
+#else
 class Display : public lgfx::LGFX_Device {
 #ifdef TFT_PANEL_ST7789
   lgfx::Panel_ST7789 panel_;  // 2.4" 240x320
@@ -50,6 +60,7 @@ class Display : public lgfx::LGFX_Device {
 };
 
 static Display tft;
+#endif
 
 // Colores de los diseños.
 static const uint32_t TEXT = 0x10212E, TEXT2 = 0x4A5A67, ACCENT = 0x0277BD, COLOR_OK = 0x1B7F3B;
@@ -92,69 +103,123 @@ static int drawQr(const char* data, int top, int maxPx, bool paper = false) {
 // Pantalla chica (2.4" 240x320): otra distribución, mismos textos.
 static bool small() { return tft.height() < 400; }
 
-
-// ---------- Pantalla chica (2.4" 240x320): estética de diseno/modulo ----------
 static const uint32_t NAVY2 = 0x1D3547, AMBER = 0xFFC46B, LINE = 0xE3EAF0, PEACH = 0xFDEBD3, MUTED = 0xB9C6D0, MUTED2 = 0x8796A3;
 
-// La fuente japonesa (única con acentos) dibuja mal algunas letras, como la "m", y es delgada.
-// Si el texto es ASCII puro y cabe, se usa DejaVu, que se lee mucho mejor en esta pantalla.
-static const lgfx::IFont* asciiFont(const lgfx::IFont* f) {
-  if (f == &lgfx::fonts::lgfxJapanGothic_12) return &lgfx::fonts::DejaVu12;
-  if (f == &lgfx::fonts::lgfxJapanGothic_16 || f == &lgfx::fonts::lgfxJapanGothic_20) return &lgfx::fonts::DejaVu18;
-  if (f == &lgfx::fonts::lgfxJapanGothic_24) return &lgfx::fonts::DejaVu24;
-  return f;
-}
-
-static bool isAscii(const char* s) {
-  for (; *s; s++) if ((uint8_t)*s >= 0x80) return false;
-  return true;
-}
-
-// bold: se dibuja dos veces con 1 px de diferencia.
-static void textAt(const char* s, int x, int y, const lgfx::IFont* font, uint32_t color, lgfx::textdatum::textdatum_t datum, bool bold = false, bool sameFont = false) {
-  if (!sameFont && isAscii(s)) {
-    const lgfx::IFont* alt = asciiFont(font);
-    if (alt != font) {
-      tft.setFont(alt);
-      int w = tft.textWidth(s);
-      bool center = datum == lgfx::top_center, left = datum == lgfx::top_left;
-      int room = center ? 2 * min(x, 240 - x) : (left ? 240 - x : x);
-      if (w <= room - 4) font = alt;
-    }
+// ---------- Fuentes: Inter suavizada (la de los diseños), con acentos ----------
+struct Font {
+  lgfx::VLWfont vlw;
+  lgfx::PointerWrapper data;  // los glifos se leen de aquí al dibujar: debe vivir tanto como la fuente
+  void load(const uint8_t* p) {
+    data.set(p);
+    vlw.loadFont(&data);
   }
-  tft.setFont(font);
-  tft.setTextColor(color);
+};
+static Font F12, F15, F19, F28, F64;
+
+static void loadFonts() {
+  F12.load(inter12_vlw);
+  F15.load(inter15_vlw);
+  F19.load(inter19_vlw);
+  F28.load(inter28_vlw);
+  F64.load(inter64_vlw);
+}
+
+// El suavizado necesita saber el color de fondo (la pantalla no se puede leer): siempre se pasa `bg`.
+// `y` es el centro vertical del renglón.
+static void label(const char* s, int x, int y, const Font& f, uint32_t color, uint32_t bg,
+                  lgfx::textdatum::textdatum_t datum = lgfx::middle_center) {
+  tft.setFont(&f.vlw);
+  tft.setTextColor(color, bg);
   tft.setTextDatum(datum);
   tft.drawString(s, x, y);
-  if (bold) tft.drawString(s, x + 1, y);
+}
+
+static int widthOf(const char* s, const Font& f) {
+  tft.setFont(&f.vlw);
+  return tft.textWidth(s);
 }
 
 // Recorta con "…" lo que no cabe en maxW píxeles.
-static String fit(const char* s, int maxW, const lgfx::IFont* font) {
+static std::string fit(const char* s, int maxW, const lgfx::IFont* font) {
   tft.setFont(font);
-  String t = s;
-  if (tft.textWidth(t) <= maxW) return t;
-  while (t.length() > 1 && tft.textWidth(t + "…") > maxW) {
-    t.remove(t.length() - 1);
-    while (t.length() > 1 && ((uint8_t)t[t.length() - 1] & 0xC0) == 0x80) t.remove(t.length() - 1);  // no partir un carácter UTF-8
+  std::string t = s;
+  if (tft.textWidth(t.c_str()) <= maxW) return t;
+  while (t.size() > 1 && tft.textWidth((t + "…").c_str()) > maxW) {
+    t.pop_back();
+    while (t.size() > 1 && ((uint8_t)t.back() & 0xC0) == 0x80) t.pop_back();  // no partir un carácter UTF-8
   }
   return t + "…";
 }
 
+// ---------- Formas con borde suave ----------
+static uint32_t mix(uint32_t c, uint32_t bg, float a) {
+  uint32_t out = 0;
+  for (int sh = 0; sh <= 16; sh += 8) {
+    float v = ((c >> sh) & 255) * a + ((bg >> sh) & 255) * (1 - a);
+    out |= (uint32_t)(v + 0.5f) << sh;
+  }
+  return out;
+}
+
+// Segmento grueso de puntas redondas; con los dos extremos iguales es un círculo.
+static void stroke(float ax, float ay, float bx, float by, float r, uint32_t color, uint32_t bg) {
+  float dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+  int x0 = floorf(fminf(ax, bx) - r - 1), x1 = ceilf(fmaxf(ax, bx) + r + 1);
+  int y0 = floorf(fminf(ay, by) - r - 1), y1 = ceilf(fmaxf(ay, by) + r + 1);
+  tft.startWrite();
+  for (int y = y0; y <= y1; y++)
+    for (int x = x0; x <= x1; x++) {
+      float px = x - ax, py = y - ay;
+      float t = len2 > 0 ? fminf(1, fmaxf(0, (px * dx + py * dy) / len2)) : 0;
+      float a = r + 0.5f - hypotf(px - dx * t, py - dy * t);
+      if (a > 0.02f) tft.drawPixel(x, y, a >= 1 ? color : mix(color, bg, a));
+    }
+  tft.endWrite();
+}
+static void disc(float cx, float cy, float r, uint32_t color, uint32_t bg) { stroke(cx, cy, cx, cy, r, color, bg); }
+
+static void pill(int x, int y, int w, int h, int r, uint32_t color, uint32_t bg) {
+  tft.fillRect(x, y + r, w, h - 2 * r, color);
+  tft.fillRect(x + r, y, w - 2 * r, r, color);
+  tft.fillRect(x + r, y + h - r, w - 2 * r, r, color);
+  tft.startWrite();
+  for (int j = 0; j < r; j++)
+    for (int i = 0; i < r; i++) {
+      float a = r + 0.5f - hypotf(r - i - 0.5f, r - j - 0.5f);
+      if (a <= 0) continue;
+      uint32_t c = a >= 1 ? color : mix(color, bg, a);
+      tft.drawPixel(x + i, y + j, c);
+      tft.drawPixel(x + w - 1 - i, y + j, c);
+      tft.drawPixel(x + i, y + h - 1 - j, c);
+      tft.drawPixel(x + w - 1 - i, y + h - 1 - j, c);
+    }
+  tft.endWrite();
+}
+
+// Gota de agua: círculo con punta hacia arriba.
+static void drop(float cx, float cy, float r, float tipY, uint32_t color, uint32_t bg) {
+  float d = cy - tipY, ny = r * r / d, nx = r * sqrtf(1 - (r * r) / (d * d));  // puntos de tangencia
+  // Primero los bordes suaves y encima el relleno, para que no queden puntos dentro.
+  stroke(cx, tipY + 1, cx - nx, cy - ny, 0.6f, color, bg);
+  stroke(cx, tipY + 1, cx + nx, cy - ny, 0.6f, color, bg);
+  disc(cx, cy, r, color, bg);
+  tft.fillTriangle(cx, tipY, cx - nx, cy - ny, cx + nx, cy - ny, color);
+  tft.fillTriangle(cx - nx, cy - ny, cx + nx, cy - ny, cx, cy, color);
+}
+
 // Logo de ChidoPago (diseno/modulo/Icono): gota con palomita y moneda, en un cuadro azul.
-// `ring` es el color del fondo, para el borde de la moneda.
+// `ring` es el color del fondo.
 static void logo(int x, int y, int s, uint32_t ring, uint32_t color = ACCENT) {
-  tft.fillRoundRect(x, y, s, s, s / 4, color);
-  float cx = x + s * 0.5f, cy = y + s * 0.56f, r = s * 0.2f;
-  tft.fillTriangle(cx, y + s * 0.15f, cx - r, cy, cx + r, cy, WHITE);
-  tft.fillCircle(cx, cy, r, WHITE);
-  float w = max(1.0f, s * 0.035f);
-  tft.drawWideLine(cx - r * 0.45f, cy + r * 0.05f, cx - r * 0.05f, cy + r * 0.45f, w, color);
-  tft.drawWideLine(cx - r * 0.05f, cy + r * 0.45f, cx + r * 0.5f, cy - r * 0.35f, w, color);
+  pill(x, y, s, s, s / 4, color, ring);
+  float cx = x + s * 0.48f, cy = y + s * 0.55f, r = s * 0.23f;
+  drop(cx, cy, r, y + s * 0.12f, WHITE, color);
+  float w = max(0.8f, s * 0.035f);
+  stroke(cx - r * 0.45f, cy + r * 0.05f, cx - r * 0.08f, cy + r * 0.42f, w, color, WHITE);
+  stroke(cx - r * 0.08f, cy + r * 0.42f, cx + r * 0.5f, cy - r * 0.3f, w, color, WHITE);
   float mx = x + s * 0.77f, my = y + s * 0.77f, mr = s * 0.12f;
-  tft.fillCircle(mx, my, mr + max(1.0f, s * 0.035f), ring);
-  tft.fillCircle(mx, my, mr, AMBER);
-  tft.drawWideLine(mx, my - mr * 0.5f, mx, my + mr * 0.5f, max(0.6f, s * 0.012f), TEXT);
+  disc(mx, my, mr + max(1.0f, s * 0.035f), color, color);
+  disc(mx, my, mr, AMBER, color);
+  stroke(mx, my - mr * 0.45f, mx, my + mr * 0.45f, max(0.5f, s * 0.012f), TEXT, AMBER);
 }
 
 // Logo del negocio: el monocromo que mandó el técnico (en el color de acento) o el genérico de ChidoPago.
@@ -176,130 +241,145 @@ static void moduleLogo(const ModuleConfig& cfg, int x, int y, int s, uint32_t ri
   }
 }
 
-static void wordmark(int y, const lgfx::IFont* font) {
-  tft.setFont(font);
-  int w1 = tft.textWidth("Chido"), w2 = tft.textWidth("Pago");
-  int x0 = (tft.width() - w1 - w2) / 2;
-  tft.setTextDatum(lgfx::top_left);
-  tft.setTextColor(WHITE);
-  tft.drawString("Chido", x0, y);
-  tft.setTextColor(LIGHTBLUE);
-  tft.drawString("Pago", x0 + w1, y);
-}
-
-static void smallBoot() {
-  tft.fillScreen(TEXT);
-  logo(72, 30, 96, TEXT);
-  wordmark(142, &lgfx::fonts::lgfxJapanGothic_32);
-  textAt("Cobra con CoDi en tu purificadora", 120, 184, &lgfx::fonts::lgfxJapanGothic_12, MUTED, lgfx::top_center);
-  textAt(identityLine(), 120, 296, &lgfx::fonts::lgfxJapanGothic_12, MUTED2, lgfx::top_center);
-}
+static uint32_t luma(uint32_t c) { return (((c >> 16) & 255) * 299 + ((c >> 8) & 255) * 587 + (c & 255) * 114) / 1000; }
 
 // Color de acento que se lee sobre fondo oscuro: si es muy oscuro se cambia por azul claro.
-static uint32_t onDark(uint32_t c) {
-  uint32_t lum = (((c >> 16) & 255) * 299 + ((c >> 8) & 255) * 587 + (c & 255) * 114) / 1000;
-  return lum < 90 ? LIGHTBLUE : c;
+static uint32_t onDark(uint32_t c) { return luma(c) < 90 ? LIGHTBLUE : c; }
+
+// ---------- Pantalla chica (2.4" 240x320) ----------
+static void smallBoot() {
+  tft.fillScreen(TEXT);
+  logo(72, 40, 96, TEXT);
+  int w1 = widthOf("Chido", F28), x0 = (240 - w1 - widthOf("Pago", F28)) / 2;
+  label("Chido", x0, 166, F28, WHITE, TEXT, lgfx::middle_left);
+  label("Pago", x0 + w1, 166, F28, LIGHTBLUE, TEXT, lgfx::middle_left);
+  label("Cobra con CoDi en tu purificadora", 120, 196, F12, MUTED, TEXT);
+  label(identityLine(), 120, 304, F12, MUTED2, TEXT);
 }
 
+// El QR de CoDi tiene 73-77 módulos: a 3 px por módulo ocupa 219-231 de los 240 px de ancho.
+// Por eso el encabezado y el pie son delgados: el QR manda.
 static void smallHome(const ModuleConfig& cfg, bool dark) {
-  const uint32_t bg = dark ? TEXT : WHITE, band = dark ? NAVY2 : SOFT, line = dark ? 0x2A3B48 : LINE;
-  const uint32_t nameC = dark ? WHITE : 0x000000, tagC = dark ? MUTED : TEXT2, accent = dark ? onDark(cfg.accent) : cfg.accent;
+  const uint32_t bg = dark ? TEXT : WHITE, accent = dark ? onDark(cfg.accent) : cfg.accent;
+  const uint32_t onAccent = luma(accent) > 140 ? TEXT : WHITE;
   tft.fillScreen(bg);
-  tft.fillRect(0, 0, 240, 31, band);
-  moduleLogo(cfg, 4, 4, 24, band, accent);
+  moduleLogo(cfg, 8, 5, 32, bg, accent);
   bool tag = cfg.tagline[0];
-  textAt(fit(cfg.name, 198, &lgfx::fonts::lgfxJapanGothic_16).c_str(), 34, tag ? 1 : 7, &lgfx::fonts::lgfxJapanGothic_16, nameC, lgfx::top_left, true);
-  if (tag) textAt(fit(cfg.tagline, 200, &lgfx::fonts::lgfxJapanGothic_12).c_str(), 34, 17, &lgfx::fonts::lgfxJapanGothic_12, tagC, lgfx::top_left);
-  tft.drawFastHLine(0, 31, 240, line);
-  tft.fillRect(0, 32, 240, 2, accent);
-  // QR a escala 3 si cabe (73-77 módulos): a escala 2 escanea mucho peor.
-  int top = 40;
-  int side = drawQr(cfg.qr, top, 231, dark);
-  int bottom;
+  label(fit(cfg.name, 186, &F15.vlw).c_str(), 48, tag ? 13 : 21, F15, dark ? WHITE : TEXT, bg, lgfx::middle_left);
+  if (tag) label(fit(cfg.tagline, 186, &F12.vlw).c_str(), 48, 31, F12, dark ? MUTED : TEXT2, bg, lgfx::middle_left);
+
+  const int areaTop = 40, areaH = 236;
+  static uint8_t probe[1200];
+  QRCode qr;
+  int modules = 0;
+  for (uint8_t v = 4; v <= 16 && !modules; v++)
+    if (lgfx_qrcode_getBufferSize(v) <= sizeof(probe) && lgfx_qrcode_initText(&qr, probe, v, ECC_LOW, cfg.qr) == 0) modules = qr.size;
+  int side = modules ? (231 / modules) * modules : 0;
+  if (side < modules * 2) side = 0;
   if (side) {
-    if (!dark) {
-      int bx = (240 - side) / 2 - 4;
-      tft.drawRoundRect(bx, top - 4, side + 8, side + 8, 8, 0x000000);
-      tft.drawRoundRect(bx + 1, top - 3, side + 6, side + 6, 7, 0x000000);
+    int top = areaTop + (areaH - side) / 2;
+    if (dark) {  // recuadro blanco: negro sobre blanco es lo que lee cualquier cámara
+      int pad = min(6, (240 - side) / 2);
+      int vpad = min(pad, 276 - (top + side));
+      pill((240 - side) / 2 - pad, top - vpad, side + 2 * pad, side + 2 * vpad, vpad, WHITE, bg);
     }
-    bottom = top + side + 4;
+    drawQr(cfg.qr, top, 231);
   } else {
-    textAt("QR no disponible", 120, 120, &lgfx::fonts::lgfxJapanGothic_16, dark ? AMBER : WARN, lgfx::top_center);
-    bottom = 150;
+    label("QR no disponible", 120, 150, F15, dark ? AMBER : WARN, bg);
+    label("Usa monedas por ahora", 120, 172, F12, dark ? MUTED : TEXT2, bg);
   }
-  tft.fillRoundRect(46, bottom + 4, 148, 24, 12, accent);
-  textAt("Paga con CoDi", 120, bottom + 6, &lgfx::fonts::lgfxJapanGothic_16, accent == LIGHTBLUE && accent != cfg.accent ? TEXT : WHITE, lgfx::top_center, true);
-  textAt("Escribe el monto en tu app", 120, bottom + 32, &lgfx::fonts::lgfxJapanGothic_12, dark ? MUTED : TEXT2, lgfx::top_center);
+
+  tft.fillRect(0, 277, 240, 43, accent);
+  label("Paga con CoDi", 120, 290, F19, onAccent, accent);
+  label("Escanea y escribe pesos enteros", 120, 309, F12, onAccent, accent);
 }
 
 static void smallPaid(uint32_t pesos, uint32_t folio) {
   char line[40];
   tft.fillScreen(COLOR_OK);
-  tft.fillCircle(120, 66, 44, 0x2E9A52);
-  tft.fillCircle(120, 66, 34, WHITE);
-  tft.drawWideLine(104, 67, 115, 78, 5, COLOR_OK);
-  tft.drawWideLine(115, 78, 138, 54, 5, COLOR_OK);
-  textAt("¡Pago recibido!", 120, 118, &lgfx::fonts::lgfxJapanGothic_24, WHITE, lgfx::top_center, true);
-  tft.fillRoundRect(30, 150, 180, 58, 14, 0x14692F);
+  disc(120, 52, 36, 0x2E9A52, COLOR_OK);
+  disc(120, 52, 28, WHITE, 0x2E9A52);
+  stroke(107, 53, 116, 62, 3.5f, COLOR_OK, WHITE);
+  stroke(116, 62, 134, 43, 3.5f, COLOR_OK, WHITE);
+  label("¡Pago recibido!", 120, 108, F19, WHITE, COLOR_OK);
   snprintf(line, sizeof line, "$%lu", (unsigned long)pesos);
-  textAt(line, 120, 158, &lgfx::fonts::lgfxJapanGothic_40, WHITE, lgfx::top_center);
+  label(line, 120, 158, F64, WHITE, COLOR_OK);  // lo que se lee desde lejos
+  pill(12, 204, 216, 80, 14, WHITE, COLOR_OK);
+  label("Elige tu producto", 120, 226, F19, COLOR_OK, WHITE);
+  label("con los botones de la máquina,", 120, 249, F12, TEXT2, WHITE);
+  label("como siempre", 120, 266, F12, TEXT2, WHITE);
   snprintf(line, sizeof line, "Folio #%lu", (unsigned long)folio);
-  textAt(line, 120, 218, &lgfx::fonts::lgfxJapanGothic_12, 0xCFE9D8, lgfx::top_center);
-  textAt("Elige tu producto con los", 120, 250, &lgfx::fonts::lgfxJapanGothic_12, WHITE, lgfx::top_center);
-  textAt("botones de la máquina.", 120, 268, &lgfx::fonts::lgfxJapanGothic_12, WHITE, lgfx::top_center);
-  textAt("Gracias por tu compra", 120, 296, &lgfx::fonts::lgfxJapanGothic_12, 0xCFE9D8, lgfx::top_center);
+  label(line, 120, 303, F12, 0xCFE9D8, COLOR_OK);
 }
 
 static void smallOffline(const char* name) {
   tft.fillScreen(SOFT);
-  textAt(fit(name, 216, &lgfx::fonts::lgfxJapanGothic_16).c_str(), 120, 10, &lgfx::fonts::lgfxJapanGothic_16, TEXT, lgfx::top_center);
-  tft.fillCircle(120, 84, 34, PEACH);
-  tft.fillArc(120, 100, 22, 26, 225, 315, WARN);
-  tft.fillArc(120, 100, 13, 17, 225, 315, WARN);
-  tft.fillCircle(120, 100, 3, WARN);
-  tft.drawWideLine(98, 62, 142, 106, 2.5f, WARN);  // tachado: sin internet
-  textAt("Por ahora", 120, 134, &lgfx::fonts::lgfxJapanGothic_24, WARN, lgfx::top_center, true);
-  textAt("solo monedas", 120, 164, &lgfx::fonts::lgfxJapanGothic_24, WARN, lgfx::top_center, true);
-  tft.fillRoundRect(16, 204, 208, 52, 12, WHITE);
-  textAt("El pago con CoDi no está", 120, 210, &lgfx::fonts::lgfxJapanGothic_16, TEXT, lgfx::top_center, false, true);
-  textAt("disponible por ahora.", 120, 232, &lgfx::fonts::lgfxJapanGothic_16, TEXT, lgfx::top_center, false, true);
-  tft.fillRoundRect(16, 272, 208, 30, 15, PEACH);
-  textAt("Las monedas funcionan igual", 120, 279, &lgfx::fonts::lgfxJapanGothic_16, WARN, lgfx::top_center, true);
+  label(fit(name, 224, &F15.vlw).c_str(), 120, 21, F15, TEXT, SOFT);
+  tft.drawFastHLine(0, 42, 240, LINE);
+  disc(120, 100, 40, PEACH, SOFT);
+  // Wi-Fi tachado.
+  for (int r = 15; r <= 37; r += 11) tft.fillArc(120, 118, r - 2, r + 2, 225, 315, WARN);
+  disc(120, 117, 4.5f, WARN, PEACH);
+  stroke(99, 79, 141, 121, 4.5f, PEACH, PEACH);
+  stroke(99, 79, 141, 121, 2.2f, WARN, PEACH);
+  label("Solo monedas", 120, 172, F28, WARN, SOFT);
+  label("El pago con CoDi no está", 120, 206, F15, TEXT, SOFT);
+  label("disponible por ahora", 120, 226, F15, TEXT, SOFT);
+  pill(12, 256, 216, 48, 14, WHITE, SOFT);
+  disc(40, 280, 13, AMBER, WHITE);
+  label("$", 40, 280, F15, TEXT, AMBER);
+  label("Funcionan como siempre", 136, 280, F12, TEXT, WHITE);
+}
+
+static void smallUnlinked() {
+  logo(80, 32, 80, SOFT);
+  label("Solo monedas", 120, 152, F28, WARN, SOFT);
+  label("Sin vincular", 120, 184, F19, TEXT, SOFT);
+  label("El pago con CoDi no está activo", 120, 214, F12, TEXT2, SOFT);
+  pill(12, 242, 216, 48, 14, WHITE, SOFT);
+  disc(40, 266, 13, AMBER, WHITE);
+  label("$", 40, 266, F15, TEXT, AMBER);
+  label("Funcionan como siempre", 136, 266, F12, TEXT, WHITE);
+  label(ident.uid + 6, 120, 308, F12, MUTED2, SOFT);  // para reconocer cuál es
 }
 
 static void countdown(uint32_t secs) {
   char b[24];
   snprintf(b, sizeof b, "Sale en %lu:%02lu", (unsigned long)(secs / 60), (unsigned long)(secs % 60));
-  tft.fillRect(120, 6, 116, 20, TEXT);
-  textAt(b, 228, 9, &lgfx::fonts::lgfxJapanGothic_12, MUTED, lgfx::top_right);
+  tft.fillRect(136, 6, 100, 20, TEXT);
+  label(b, 228, 16, F12, MUTED, TEXT, lgfx::middle_right);
 }
 
 static void smallTech(const char* code, const char* wifi, bool wifiOk, uint32_t secs) {
   tft.fillScreen(TEXT);
-  textAt("MODO TÉCNICO", 12, 9, &lgfx::fonts::lgfxJapanGothic_12, AMBER, lgfx::top_left);
+  label("MODO TÉCNICO", 12, 16, F12, AMBER, TEXT, lgfx::middle_left);
   countdown(secs);
-  tft.drawFastHLine(0, 30, 240, 0x2A3B48);
+  tft.drawFastHLine(0, 31, 240, 0x2A3B48);
   // Ícono de Bluetooth.
-  tft.fillCircle(120, 62, 24, NAVY2);
-  float w = 2.2f;
-  tft.drawWideLine(120, 46, 120, 78, w, WHITE);
-  tft.drawWideLine(120, 46, 131, 56, w, WHITE);
-  tft.drawWideLine(131, 56, 109, 70, w, WHITE);
-  tft.drawWideLine(120, 78, 131, 68, w, WHITE);
-  tft.drawWideLine(131, 68, 109, 54, w, WHITE);
-  textAt("Conéctate desde la app", 120, 96, &lgfx::fonts::lgfxJapanGothic_16, WHITE, lgfx::top_center);
-  textAt("ChidoPago", 120, 116, &lgfx::fonts::lgfxJapanGothic_16, LIGHTBLUE, lgfx::top_center);
-  textAt(ident.provisioned ? ident.id : ident.uid, 120, 140, &lgfx::fonts::lgfxJapanGothic_12, MUTED, lgfx::top_center);
-  tft.fillRoundRect(12, 162, 216, 58, 12, NAVY2);
-  textAt("Código de vinculación", 120, 168, &lgfx::fonts::lgfxJapanGothic_12, MUTED, lgfx::top_center);
-  char g[12];  // "4F2A 91C3"
-  snprintf(g, sizeof g, "%c%c%c%c %c%c%c%c", toupper(code[0]), toupper(code[1]), toupper(code[2]), toupper(code[3]), toupper(code[4]), toupper(code[5]), toupper(code[6]), toupper(code[7]));
-  textAt(g, 120, 186, &lgfx::fonts::lgfxJapanGothic_28, WHITE, lgfx::top_center);
-  textAt("Wi-Fi", 14, 234, &lgfx::fonts::lgfxJapanGothic_12, MUTED, lgfx::top_left);
-  textAt(wifi, 226, 234, &lgfx::fonts::lgfxJapanGothic_12, wifiOk ? 0x5BD07E : AMBER, lgfx::top_right);
-  textAt("Firmware", 14, 254, &lgfx::fonts::lgfxJapanGothic_12, MUTED, lgfx::top_left);
-  textAt(FW_VERSION, 226, 254, &lgfx::fonts::lgfxJapanGothic_12, WHITE, lgfx::top_right);
-  textAt("Para salir, toca el botón interno", 120, 298, &lgfx::fonts::lgfxJapanGothic_12, MUTED2, lgfx::top_center);
+  disc(120, 66, 24, NAVY2, TEXT);
+  stroke(120, 52, 120, 80, 1.3f, WHITE, NAVY2);
+  stroke(120, 52, 128, 59, 1.3f, WHITE, NAVY2);
+  stroke(128, 59, 112, 73, 1.3f, WHITE, NAVY2);
+  stroke(120, 80, 128, 73, 1.3f, WHITE, NAVY2);
+  stroke(128, 73, 112, 59, 1.3f, WHITE, NAVY2);
+  label("Conéctate desde la app", 120, 106, F15, WHITE, TEXT);
+  label(ident.provisioned ? ident.id : ident.uid, 120, 127, F12, MUTED, TEXT);
+
+  pill(12, 144, 216, 76, 14, NAVY2, TEXT);
+  label("Código de vinculación", 120, 163, F12, MUTED, NAVY2);
+  char g[12] = "";  // "4F2A 91C3"
+  for (int i = 0, o = 0; i < 8 && code[i]; i++) {
+    if (i == 4) g[o++] = ' ';
+    g[o++] = toupper((unsigned char)code[i]);
+  }
+  label(g, 120, 194, F28, WHITE, NAVY2);
+
+  label("Wi-Fi", 14, 241, F12, MUTED, TEXT, lgfx::middle_left);
+  label(fit(wifi, 160, &F12.vlw).c_str(), 226, 241, F12, wifiOk ? 0x5BD07E : AMBER, TEXT, lgfx::middle_right);
+  tft.drawFastHLine(12, 253, 216, 0x2A3B48);
+  label("Firmware", 14, 266, F12, MUTED, TEXT, lgfx::middle_left);
+  label(FW_VERSION, 226, 266, F12, WHITE, TEXT, lgfx::middle_right);
+  label("Para salir, toca el botón interno", 120, 304, F12, MUTED2, TEXT);
 }
 
 void Ui::begin() {
@@ -307,8 +387,11 @@ void Ui::begin() {
   pinMode(PIN_TFT_BL, OUTPUT);
   digitalWrite(PIN_TFT_BL, HIGH);
 #endif
+#ifndef UI_HOST
   tft.init();
   tft.setRotation(0);  // vertical
+#endif
+  loadFonts();
   tft.fillScreen(TEXT);
 }
 
@@ -350,10 +433,8 @@ bool Ui::boot(float target) {
   if (bootShown_ < 0) tft.fillRoundRect(bx, by, bw, 8, 4, NAVY2);  // fondo una sola vez: así no parpadea
   if (fill != bootShown_) {
     // Solo se pinta el tramo nuevo (sin borrar lo anterior).
-    int from = bootShown_ < 0 ? 0 : bootShown_;
-    uint16_t col = bootPos_ >= 0.999f ? 0x5BD68A : LIGHTBLUE;
+    uint32_t col = bootPos_ >= 0.999f ? 0x5BD68A : LIGHTBLUE;
     if (fill >= 8) tft.fillRoundRect(bx, by, fill, 8, 4, col);
-    (void)from;
     bootShown_ = fill;
   }
   const char* status = bootPos_ >= 0.999f ? "¡Listo!" : bootPos_ >= 0.75f ? "Cargando configuración…" : bootPos_ >= 0.5f ? "Conectando al servidor…" : bootPos_ >= 0.25f ? "Sincronizando la hora…" : "Conectando a internet…";
@@ -361,7 +442,8 @@ bool Ui::boot(float target) {
   if (k != key_) {
     key_ = k;
     tft.fillRect(0, ty, tft.width(), 24, TEXT);
-    textAt(status, tft.width() / 2, ty, &lgfx::fonts::lgfxJapanGothic_16, WHITE, lgfx::top_center);
+    if (sm) label(status, 120, ty + 12, F12, WHITE, TEXT);
+    else text(status, ty, &lgfx::fonts::lgfxJapanGothic_16, WHITE);
   }
   return bootPos_ >= 0.999f;
 }
@@ -379,6 +461,7 @@ static bool isDark(const ModuleConfig& cfg) {
 
 void Ui::home(const ModuleConfig& cfg) {
   const bool dark = small() && isDark(cfg);  // la pantalla de 3.5" aún no tiene modo oscuro
+  dark_ = dark;
   if (!changed(2, fnv(cfg.qr, cfg.version) ^ (dark ? 0x5bd1e995u : 0))) return;
   if (small()) {
     smallHome(cfg, dark);  // pinta su propio fondo: no pasar antes por blanco (se vería un destello al pasar a oscuro)
@@ -388,13 +471,13 @@ void Ui::home(const ModuleConfig& cfg) {
   // Encabezado del diseño: logo, nombre y subtítulo, con una línea debajo.
   moduleLogo(cfg, 14, 10, 48, WHITE, cfg.accent);
   bool tag = cfg.tagline[0];
-  String name = fit(cfg.name, 232, &lgfx::fonts::lgfxJapanGothic_24);
+  std::string name = fit(cfg.name, 232, &lgfx::fonts::lgfxJapanGothic_24);
   tft.setFont(&lgfx::fonts::lgfxJapanGothic_24);
   tft.setTextColor(TEXT);
   tft.setTextDatum(lgfx::top_left);
   tft.drawString(name.c_str(), 74, tag ? 12 : 22);
   if (tag) {
-    String line = fit(cfg.tagline, 232, &lgfx::fonts::lgfxJapanGothic_16);
+    std::string line = fit(cfg.tagline, 232, &lgfx::fonts::lgfxJapanGothic_16);
     tft.setFont(&lgfx::fonts::lgfxJapanGothic_16);
     tft.setTextColor(TEXT2);
     tft.drawString(line.c_str(), 74, 42);
@@ -439,6 +522,17 @@ void Ui::offline(const char* name) {
   text("en este momento. Vuelve a intentarlo", 264, &lgfx::fonts::lgfxJapanGothic_16, TEXT2);
   text("en unos minutos.", 288, &lgfx::fonts::lgfxJapanGothic_16, TEXT2);
   text("Las monedas funcionan como siempre", 430, &lgfx::fonts::lgfxJapanGothic_16, TEXT);
+}
+
+void Ui::unlinked() {
+  if (!changed(6, 0)) return;
+  tft.fillScreen(SOFT);
+  if (small()) {
+    smallUnlinked();
+    return;
+  }
+  text("Sin vincular", 170, &lgfx::fonts::lgfxJapanGothic_28, TEXT);
+  text("Por ahora solo monedas", 220, &lgfx::fonts::lgfxJapanGothic_24, WARN);
 }
 
 void Ui::tech(const char* code, const char* wifi, bool wifiOk, uint32_t secs) {

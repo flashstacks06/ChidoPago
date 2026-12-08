@@ -22,6 +22,7 @@ void identityLoad() {
   Preferences p;
   p.begin("cp", true);
   String id = p.getString("mid", ""), sec = p.getString("msec", "");
+  ident.unlinked = p.getBool("unlk", false);
   p.end();
   if (id.length() && sec.length()) {
     strlcpy(ident.id, id.c_str(), sizeof ident.id);
@@ -29,7 +30,7 @@ void identityLoad() {
     ident.provisioned = true;
   }
 #if !defined(GENERIC_FIRMWARE) && defined(MODULE_ID) && defined(MQTT_SECRET)
-  else {  // build antiguo con credenciales fijas (cp-0001): se sigue comportando igual
+  else if (!ident.unlinked) {  // build antiguo con credenciales fijas (cp-0001): se sigue comportando igual
     strlcpy(ident.id, MODULE_ID, sizeof ident.id);
     strlcpy(ident.secret, MQTT_SECRET, sizeof ident.secret);
     ident.provisioned = true;
@@ -43,6 +44,7 @@ void identitySave(const char* id, const char* secret) {
   p.begin("cp", false);
   p.putString("mid", id);
   p.putString("msec", secret);
+  p.remove("unlk");
   p.remove("pase");
   p.remove("cfg");  // la config era de la identidad anterior
   p.end();
@@ -55,6 +57,7 @@ void identityClear() {
   p.remove("msec");
   p.remove("pase");
   p.remove("cfg");  // la configuración era del negocio anterior
+  p.putBool("unlk", true);
   p.end();
 }
 

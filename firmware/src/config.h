@@ -19,7 +19,7 @@
 #define PULSE_OFF_MS 50        // separación entre pulsos
 #endif
 #ifndef PULSE_ACTIVE_HIGH
-#define PULSE_ACTIVE_HIGH 1    // 1: GPIO alto enciende el LED del PC817
+#define PULSE_ACTIVE_HIGH 1    // 1: GPIO alto enciende el LED del 4N25
 #endif
 
 // ---- Comportamiento ----
@@ -54,11 +54,12 @@ struct Identity {
   char secret[64] = "";
   char uid[13] = "";  // MAC en 12 hex minúsculas
   bool provisioned = false;
+  bool unlinked = false;  // lo desvincularon: "solo monedas" hasta que un técnico use el botón interno
 };
 extern Identity ident;
 void identityLoad();                                         // NVS; si no hay y el build trae credenciales fijas (cp-0001), usa esas
 void identitySave(const char* id, const char* secret);
-void identityClear();                                        // desvincular: borra credenciales y pase
+void identityClear();                                        // desvincular: borra credenciales, pase y config, y lo marca
 const char* identityLine();                                  // "cp-0001 · Firmware 1.0.0" o "Sin vincular · 1A2B3C"
 
 constexpr size_t LOGO_BYTES = 48 * 6;
