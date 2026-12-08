@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 112 112" role="img" aria-label="ChidoPago">
+  <rect width="112" height="112" rx="28" fill="#0277BD"/>
+  <path d="M0 56V28A28 28 0 0 1 28 0h56a28 28 0 0 1 28 28v28z" fill="#0288D1"/>
+  <path d="M56 18c13 15.5 22 28 22 40.5a22 22 0 0 1-44 0C34 46 43 33.5 56 18z" fill="#FFFFFF"/>
+  <path d="M45.5 60.5l7.5 7.5 14-15" fill="none" stroke="#0277BD" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="86" cy="86" r="13" fill="#FFC46B" stroke="#10212E" stroke-width="4"/>
+  <path d="M86 79.5v13M82.5 82.5h5a2 2 0 0 1 0 4h-3a2 2 0 0 0 0 4h5" fill="none" stroke="#10212E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
