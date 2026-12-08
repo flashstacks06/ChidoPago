@@ -222,4 +222,4 @@ Kit más mensualidad de **$99 a $149 por módulo**, con **0% de comisión de Chi
 
 ## Autoría
 
-Carlos Bernal.
+Carlos Emmanuel Bernal Estrella.

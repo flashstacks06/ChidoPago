@@ -1,3 +1,3 @@
 # Integrantes
 
-- Carlos Bernal
+- Carlos Emmanuel Bernal Estrella
