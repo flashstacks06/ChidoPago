@@ -5,7 +5,7 @@
 
 class Net;
 
-// Modo técnico por BLE (CLAUDE.md): el técnico mantiene el botón interno ~5 s, el módulo
+// Modo técnico por BLE: el técnico mantiene el botón interno ~5 s, el módulo
 // anuncia el servicio y, durante unos minutos, acepta el Wi-Fi y comandos desde la app.
 // Fuera de ese modo no anuncia y descarta cualquier escritura.
 class Tech {

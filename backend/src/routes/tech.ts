@@ -45,7 +45,7 @@ function techModuleDto(m: WithOwner) {
   };
 }
 
-// Cuentas de técnico (role TECH). Cualquier técnico puede operar cualquier módulo: no hay asignación (CLAUDE.md).
+// Cuentas de técnico (role TECH). Cualquier técnico puede operar cualquier módulo: no hay asignación.
 export const techRoutes: FastifyPluginAsync = async (app) => {
   await app.register(rateLimit, { max: 60, timeWindow: "1 minute" });
 
