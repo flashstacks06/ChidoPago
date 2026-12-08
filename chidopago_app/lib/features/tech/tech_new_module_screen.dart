@@ -37,7 +37,7 @@ class _TechNewModuleScreenState extends State<TechNewModuleScreen> with SubmitSt
     if (name.isEmpty) return 'Escribe el nombre que verá el cliente en su pantalla y en CoDi';
     if (name.length > 40) return 'El nombre puede tener hasta 40 caracteres';
     final b = _business.text.trim();
-    if (b.isNotEmpty && !RegExp(r'^CP-\d{5}$').hasMatch(b.toUpperCase())) return 'El número de negocio se ve como CP-48213';
+    if (!RegExp(r'^CP-\d{5}$').hasMatch(b.toUpperCase())) return 'El número de negocio se ve como CP-48213';
     final mn = _min.text.trim(), mx = _max.text.trim();
     if ((mn.isNotEmpty && int.tryParse(mn) == null) || (mx.isNotEmpty && int.tryParse(mx) == null)) return 'El mínimo y el máximo son pesos enteros';
     if ((int.tryParse(mn) ?? 1) < 1 || (int.tryParse(mx) ?? 200) < 1) return 'El mínimo y el máximo deben ser al menos \$1';
@@ -68,7 +68,7 @@ class _TechNewModuleScreenState extends State<TechNewModuleScreen> with SubmitSt
       final m = await context.repo.createModule(
         id: _id.text.trim(),
         name: _name.text.trim(),
-        businessNumber: _business.text.trim().isEmpty ? null : _business.text.trim().toUpperCase(),
+        businessNumber: _business.text.trim().toUpperCase(),
         minPesos: int.tryParse(_min.text.trim()),
         maxPesos: int.tryParse(_max.text.trim()),
       );
@@ -99,13 +99,13 @@ class _TechNewModuleScreenState extends State<TechNewModuleScreen> with SubmitSt
                   const SizedBox(height: 16),
                   LabeledField(label: 'Número del módulo', controller: _id, action: TextInputAction.next),
                   LabeledField(label: 'Nombre del negocio (pantalla y concepto de CoDi)', controller: _name, action: TextInputAction.next),
-                  LabeledField(label: 'Número de negocio del cliente (opcional)', controller: _business, action: TextInputAction.next),
+                  LabeledField(label: 'Número de negocio del cliente', controller: _business, action: TextInputAction.next),
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Expanded(child: LabeledField(label: 'Mínimo \$ (opcional)', controller: _min, keyboard: TextInputType.number, action: TextInputAction.next)),
                     const SizedBox(width: 12),
                     Expanded(child: LabeledField(label: 'Máximo \$ (opcional)', controller: _max, keyboard: TextInputType.number, onSubmit: _submit)),
                   ]),
-                  Text('Sin número de negocio el módulo queda sin dueño y aparece en la app del cliente cuando se vincule. Mínimo y máximo: \$1 y \$200 si los dejas vacíos.',
+                  Text('El cliente debe tener su cuenta de banco activa. Mínimo y máximo: \$1 y \$200 si los dejas vacíos.',
                       style: TextStyle(fontSize: 12, color: C.text2, height: 1.35)),
                   const SizedBox(height: 16),
                   errorText(),

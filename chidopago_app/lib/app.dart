@@ -5,6 +5,7 @@ import 'data/tech_link.dart';
 import 'features/account/account_screen.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/register_screen.dart';
+import 'features/bank/bank_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/modules/module_screen.dart';
 import 'features/modules/modules_screen.dart';
@@ -38,6 +39,7 @@ GoRouter buildRouter(AppState state, TechLink link) => GoRouter(
         GoRoute(path: '/tecnico/nuevo', builder: (_, _) => const TechNewModuleScreen()),
         GoRoute(path: '/tecnico/modulo-remoto', builder: (_, s) => TechRemoteScreen(module: s.extra! as ManagedModule)),
         GoRoute(path: '/tecnico/modulo', builder: (_, s) => TechConfigScreen(link: link, module: s.extra! as TechModule)),
+        GoRoute(path: '/cuenta-banco', builder: (_, _) => const BankScreen()),
         GoRoute(path: '/pago/:folio', builder: (_, s) => PaymentScreen(folio: int.parse(s.pathParameters['folio']!))),
         GoRoute(path: '/modulo/:id', builder: (_, s) => ModuleScreen(id: s.pathParameters['id']!)),
         StatefulShellRoute.indexedStack(

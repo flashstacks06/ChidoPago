@@ -18,6 +18,10 @@ abstract class Repo {
   Future<PaymentDetail> payment(int folio);
   Future<Payment> resolvePayment(int folio, Resolution how);
 
+  /// Cuenta de banco del negocio: su avance en pey y su registro.
+  Future<BankAccount> bank();
+  Future<BankAccount> registerBank({required String holder, required String clabe, required bool isBusiness, String? taxId});
+
   /// Quién es (dueño o técnico).
   Future<Profile> profile();
 
@@ -105,6 +109,13 @@ class ApiRepo implements Repo {
   @override
   Future<Payment> resolvePayment(int folio, Resolution how) async =>
       Payment.fromJson(await _api.post('/me/payments/$folio/resolve', {'action': how.api}));
+
+  @override
+  Future<BankAccount> bank() async => BankAccount.fromJson(await _api.get('/me/bank'));
+
+  @override
+  Future<BankAccount> registerBank({required String holder, required String clabe, required bool isBusiness, String? taxId}) async =>
+      BankAccount.fromJson(await _api.post('/me/bank', {'holder': holder, 'clabe': clabe, 'entity': isBusiness ? 'BUSINESS' : 'PERSON', 'taxId': ?taxId}));
 
   @override
   Future<Profile> profile() async => Profile.fromJson(await _api.get('/me/profile'));

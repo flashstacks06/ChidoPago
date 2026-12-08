@@ -152,8 +152,34 @@ class ModuleInfo {
       );
 }
 
+/// Cómo va la cuenta de banco del negocio en pey.
+enum BankStatus {
+  none,
+  pending,
+  processing,
+  active,
+  error;
+
+  static BankStatus parse(String? s) => BankStatus.values.firstWhere((v) => v.name.toUpperCase() == s, orElse: () => BankStatus.pending);
+}
+
+class BankAccount {
+  const BankAccount({required this.status, this.holder, this.last4, this.error});
+  final BankStatus status;
+  final String? holder, last4, error;
+  bool get needsForm => status == BankStatus.none || status == BankStatus.error;
+
+  factory BankAccount.fromJson(Map<String, dynamic> j) => BankAccount(
+        status: BankStatus.parse(j['status'] as String?),
+        holder: j['holder'] as String?,
+        last4: j['last4'] as String?,
+        error: j['error'] as String?,
+      );
+}
+
 class Today {
-  const Today({required this.business, required this.businessNumber, required this.total, required this.count, required this.average, required this.toResolve});
+  const Today({required this.business, required this.businessNumber, required this.total, required this.count, required this.average, required this.toResolve, this.bankStatus = BankStatus.active});
+  final BankStatus bankStatus;
   final String business, businessNumber;
   final double total, average;
   final int count, toResolve;
@@ -165,6 +191,7 @@ class Today {
         count: j['count'] as int,
         average: (j['average'] as num).toDouble(),
         toResolve: j['toResolve'] as int,
+        bankStatus: j['bankStatus'] == null ? BankStatus.active : BankStatus.parse(j['bankStatus'] as String),
       );
 }
 

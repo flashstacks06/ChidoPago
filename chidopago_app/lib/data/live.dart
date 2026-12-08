@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
-/// Avisos en tiempo real del backend (pagos y estado de módulos).
+/// Avisos en tiempo real del backend (pagos, estado de módulos y cuenta de banco).
 /// Solo avisa "algo cambió"; las pantallas vuelven a pedir sus datos.
 abstract class LiveFeed {
   Stream<void> get changes;
@@ -14,7 +14,7 @@ class SocketLiveFeed implements LiveFeed {
       baseUrl,
       io.OptionBuilder().setTransports(['websocket']).setAuth({'token': token}).build(),
     );
-    for (final e in const ['payment', 'module']) {
+    for (final e in const ['payment', 'module', 'bank']) {
       _socket.on(e, (_) => _notify());
     }
     // Al reconectar pudimos perder eventos: pedir datos de nuevo.

@@ -111,3 +111,40 @@ class _AsyncViewState<T> extends State<AsyncView<T>> {
     return ErrorView(error: _error!, onRetry: () => _load(showSpinner: true));
   }
 }
+
+/// Acceso a la cuenta de banco con su estado; se usa en Inicio y en Cuenta.
+class BankCard extends StatelessWidget {
+  const BankCard({super.key, required this.status, required this.onTap});
+  final BankStatus status;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final (title, detail) = switch (status) {
+      BankStatus.none => ('Registra tu cuenta de banco', 'Es necesaria para vincular módulos.'),
+      BankStatus.pending || BankStatus.processing => ('Tu cuenta se está registrando', 'Hasta 5 días hábiles. Toca para ver el avance.'),
+      BankStatus.error => ('No se pudo registrar tu cuenta', 'Revisa los datos y envíalos de nuevo.'),
+      BankStatus.active => ('Cuenta de banco activa', 'Los pagos llegan directo a tu cuenta.'),
+    };
+    final ok = status == BankStatus.active;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Box(
+        color: ok ? null : C.warnBg,
+        borderColor: ok ? null : C.warnBorder,
+        padding: const EdgeInsets.all(14),
+        child: Row(children: [
+          Icon(ok ? Icons.account_balance : Icons.account_balance_outlined, color: ok ? C.ok : C.warn),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+              Text(detail, style: TextStyle(fontSize: 12, color: C.text2)),
+            ]),
+          ),
+          Icon(Icons.chevron_right, color: C.text2),
+        ]),
+      ),
+    );
+  }
+}

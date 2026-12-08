@@ -1,5 +1,6 @@
 import '../../core/person.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../data/models.dart';
@@ -28,6 +29,8 @@ class AccountScreen extends StatelessWidget {
                 Text('Díselo al técnico al instalar: tu módulo aparecerá solo en la app.', style: TextStyle(fontSize: 12, color: C.text2)),
               ]),
             ),
+            const SizedBox(height: 12),
+            BankCard(status: t.bankStatus, onTap: () => context.push('/cuenta-banco')),
             const SizedBox(height: 16),
             OutlinedButton(onPressed: context.app.logout, child: const Text('Salir')),
           ],

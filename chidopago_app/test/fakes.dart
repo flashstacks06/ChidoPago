@@ -94,6 +94,16 @@ class FakeRepo implements Repo {
     const ManagedModule(id: 'cp-0002', name: 'Sucursal Lomas', online: false, minPesos: 1, maxPesos: 100, coin: _coin, businessNumber: 'CP-51907'),
   ];
 
+  BankAccount bankAccount = const BankAccount(status: BankStatus.active);
+  final bankSent = <(String, String, bool, String?)>[];
+  @override
+  Future<BankAccount> bank() async => bankAccount;
+  @override
+  Future<BankAccount> registerBank({required String holder, required String clabe, required bool isBusiness, String? taxId}) async {
+    bankSent.add((holder, clabe, isBusiness, taxId));
+    return bankAccount = BankAccount(status: BankStatus.pending, holder: holder, last4: clabe.substring(14));
+  }
+
   String name = '';
   @override
   Future<Profile> updateName(String n) async {

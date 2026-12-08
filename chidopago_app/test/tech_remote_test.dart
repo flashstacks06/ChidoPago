@@ -160,6 +160,7 @@ void main() {
     await openNewModuleForm(t);
     await t.enterText(find.byType(TextField).at(0), 'cp-0001');
     await t.enterText(find.byType(TextField).at(1), 'Repetido');
+    await t.enterText(find.byType(TextField).at(2), 'CP-48213');
     await tapSubmit(t);
     await t.pumpAndSettle();
     await t.tap(find.text('Crear'));
@@ -173,6 +174,7 @@ void main() {
     await openNewModuleForm(t);
     await t.enterText(find.byType(TextField).at(0), 'cp-0051');
     await t.enterText(find.byType(TextField).at(1), 'X');
+    await t.enterText(find.byType(TextField).at(2), 'CP-48213');
     await t.enterText(find.byType(TextField).at(3), '50');
     await t.enterText(find.byType(TextField).at(4), '10');
     await tapSubmit(t);

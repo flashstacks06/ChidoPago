@@ -26,6 +26,10 @@ class HomeScreen extends StatelessWidget {
               const Text('Hoy', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
               const SizedBox(height: 16),
               _Summary(today: today),
+              if (today.bankStatus != BankStatus.active) ...[
+                const SizedBox(height: 16),
+                BankCard(status: today.bankStatus, onTap: () => context.push('/cuenta-banco')),
+              ],
               if (today.toResolve > 0) ...[
                 const SizedBox(height: 16),
                 _ToResolve(count: today.toResolve),
