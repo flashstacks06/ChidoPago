@@ -17,8 +17,9 @@ const schema = z.object({
   CORS_ORIGINS: z.string().default(""), // lista separada por comas
   // Página pública de demo (opcional): módulo que muestra, transmisión y video.
   DEMO_MODULE_ID: z.string().optional(),
-  DEMO_YOUTUBE_ID: z.string().regex(/^[A-Za-z0-9_-]{6,20}$/).optional(),
-  DEMO_VIDEO_URL: z.string().url().startsWith("https://").optional(),
+  // Vacías (docker compose las pasa así si no están en .env) cuentan como ausentes.
+  DEMO_YOUTUBE_ID: z.preprocess((v) => v || undefined, z.string().regex(/^[A-Za-z0-9_-]{6,20}$/).optional()),
+  DEMO_VIDEO_URL: z.preprocess((v) => v || undefined, z.string().url().startsWith("https://").optional()),
   ADMIN_TOKEN: z.string().min(16),
   // Archivo de contraseñas de Mosquitto (montado desde el servidor). Sin él no se pueden vincular módulos nuevos.
   MOSQUITTO_PASSWD_FILE: z.string().optional().transform((v) => v || undefined),

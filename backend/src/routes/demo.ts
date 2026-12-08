@@ -1,6 +1,7 @@
 import rateLimit from "@fastify/rate-limit";
 import type { FastifyPluginAsync } from "fastify";
-import { readFile } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { readFile, stat } from "node:fs/promises";
 import QRCode from "qrcode";
 import { config } from "../config.js";
 import { publicPaymentDto } from "../dto.js";
@@ -9,6 +10,8 @@ import { prisma } from "../payments.js";
 
 const page = readFile(new URL("../../public/demo.html", import.meta.url), "utf8");
 
+// APK de la app para Android (no va en git; se copia a public/ antes de desplegar).
+const apk = new URL("../../public/chidopago.apk", import.meta.url);
 
 // Página pública. Solo lectura y solo del módulo DEMO_MODULE_ID.
 export const demoRoutes: FastifyPluginAsync = async (app) => {
@@ -17,6 +20,13 @@ export const demoRoutes: FastifyPluginAsync = async (app) => {
   app.get("/", async (_req, reply) => {
     reply.header("Cache-Control", "no-cache").type("text/html; charset=utf-8");
     return page;
+  });
+
+  app.get("/chidopago.apk", { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } }, async (_req, reply) => {
+    const info = await stat(apk).catch(() => null);
+    if (!info) return reply.code(404).send({ error: "la app no está disponible por ahora" });
+    reply.header("Content-Length", info.size).header("Content-Disposition", 'attachment; filename="chidopago.apk"');
+    return reply.type("application/vnd.android.package-archive").send(createReadStream(apk));
   });
 
   // El registro vive ahora en la página principal.
@@ -42,7 +52,7 @@ export const demoRoutes: FastifyPluginAsync = async (app) => {
       : null;
     reply.header("Cache-Control", "no-store");
     return {
-      module: { name: mod.name, online: mod.online, minPesos: mod.minPesos, maxPesos: mod.maxPesos, qrSvg },
+      module: { name: mod.name, tagline: mod.tagline, accent: mod.accent, online: mod.online, minPesos: mod.minPesos, maxPesos: mod.maxPesos, qrSvg },
       payments: payments.map(publicPaymentDto),
       youtubeId: config.DEMO_YOUTUBE_ID ?? null,
       videoUrl: config.DEMO_VIDEO_URL ?? null,

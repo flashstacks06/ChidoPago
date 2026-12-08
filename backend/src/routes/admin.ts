@@ -5,6 +5,7 @@ import type { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
 import { config } from "../config.js";
 import { prisma } from "../payments.js";
+import { getBankAccount, KEY_ACCOUNT } from "../pey.js";
 import { createModuleSchema, createModuleWithQr } from "../modules.js";
 
 function validToken(header: string | undefined): boolean {
@@ -24,6 +25,21 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
     if (!r.ok) return reply.code(r.status).send({ error: r.error });
     const { owner: _owner, ...mod } = r.module;
     return reply.code(201).send({ ...mod, configPublished: r.configPublished });
+  });
+
+  // Asigna a un negocio una cuenta que ya existe en pey. Sin `bankAccountId` usa la de ChidoPago
+  // (PEY_BANK_ACCOUNT_ID, o la ligada a la API key): es para el negocio de la demo, que se creó antes de pedir cuenta.
+  const assignBank = z.object({ businessNumber: z.string().regex(/^CP-\d{5}$/), bankAccountId: z.string().min(1).max(40).optional() });
+  app.post("/bank-account", async (req, reply) => {
+    const b = assignBank.parse(req.body);
+    const owner = await prisma.user.findUnique({ where: { businessNumber: b.businessNumber } });
+    if (!owner || owner.role !== "OWNER") return reply.code(404).send({ error: "número de negocio no existe" });
+    const own = config.PEY_BANK_ACCOUNT_ID ?? KEY_ACCOUNT;
+    const id = b.bankAccountId ?? own;
+    // La cuenta propia puede venir del portal de pey y no verse por la API: se da por activa.
+    const status = id === own ? "ACTIVE" : (await getBankAccount(id)).codiStatus;
+    await prisma.user.update({ where: { id: owner.id }, data: { bankAccountId: id, bankStatus: status, bankError: null, bankHolder: null, clabeLast4: null } });
+    return { businessNumber: b.businessNumber, status };
   });
 
   // Crea una cuenta de técnico con contraseña aleatoria. La contraseña se devuelve UNA vez: no se guarda en claro.

@@ -5,12 +5,11 @@ import type { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
 import { config } from "../config.js";
 import { displayBody } from "../display.js";
-import { setMqttUser } from "../mosquittoUsers.js";
 import { moduleDto, publicPaymentDto } from "../dto.js";
 import { createModuleSchema, createModuleWithQr } from "../modules.js";
 import { moduleConfigMsg, publishConfig } from "../mqtt.js";
 import { deliverCredit, prisma } from "../payments.js";
-import { createEnrollment } from "../provision.js";
+import { createEnrollment, retireModule } from "../provision.js";
 import { emitToDemo, emitToOwner } from "../realtime.js";
 
 // Mismos límites que el firmware (coin_settings.h): él descarta lo que quede fuera.
@@ -64,7 +63,7 @@ export const techRoutes: FastifyPluginAsync = async (app) => {
   const claimBody = z.object({ deviceUid: z.string().regex(/^[0-9a-f]{12}$/), businessNumber: z.string().regex(/^CP-\d{5}$/) });
   app.post("/modules/claim", { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } }, async (req, reply) => {
     const b = claimBody.parse(req.body);
-    const r = await createEnrollment(req.user.sub, b.deviceUid, b.businessNumber);
+    const r = await createEnrollment(req.user.sub, b.deviceUid, b.businessNumber, req.log);
     if (!r.ok) return reply.code(r.status).send({ error: r.error });
     req.log.info({ by: req.user.sub, deviceUid: b.deviceUid, business: b.businessNumber }, "pase de vinculación");
     return reply.code(201).send({ token: r.token, expiresAt: r.expiresAt });
@@ -78,13 +77,16 @@ export const techRoutes: FastifyPluginAsync = async (app) => {
   // Alta de un módulo nuevo (el módulo ya viene flasheado con su id y su secreto MQTT). Crea un QR real en pey,
   // por eso el límite es bajo.
   app.post("/modules", { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } }, async (req, reply) => {
-    const r = await createModuleWithQr(createModuleSchema.parse(req.body), req.log);
+    const input = createModuleSchema.parse(req.body);
+    // Sin negocio, el QR cobraría en la cuenta de ChidoPago: eso solo se permite desde /admin.
+    if (!input.businessNumber) return reply.code(400).send({ error: "falta el número de negocio del cliente" });
+    const r = await createModuleWithQr(input, req.log);
     if (!r.ok) return reply.code(r.status).send({ error: r.error });
     req.log.info({ by: req.user.sub, module: r.module.id, business: r.module.owner?.businessNumber ?? null }, "alta de módulo");
     return reply.code(201).send({ ...techModuleDto(r.module), configPublished: r.configPublished });
   });
 
-  // Desvincular: el QR deja de acreditar y el módulo pierde su clave. El historial se conserva y solo un
+  // Desvincular: el QR deja de acreditar, el módulo recibe el aviso y pierde su clave. El historial se conserva y solo un
   // técnico con el módulo en la mano puede vincularlo otra vez.
   app.post("/modules/:id/unlink", async (req, reply) => {
     const { id } = idParams.parse(req.params);
@@ -93,8 +95,9 @@ export const techRoutes: FastifyPluginAsync = async (app) => {
     // Los de credenciales fijas (sin deviceUid) no se podrían volver a vincular desde la app.
     if (!mod.deviceUid) return reply.code(409).send({ error: "este módulo tiene credenciales fijas; no se puede desvincular desde la app" });
     if (!config.MOSQUITTO_PASSWD_FILE) return reply.code(503).send({ error: "desvincular no está disponible" });
-    await setMqttUser(config.MOSQUITTO_PASSWD_FILE, mod.id, randomBytes(24).toString("hex"));
     await prisma.module.update({ where: { id }, data: { active: false, qrString: null, online: false, configVersion: { increment: 1 } } });
+    // Si falla el aviso, se reintenta cuando el módulo vuelva a conectarse (server.ts).
+    await retireModule(id, mod.online, req.log).catch((e) => req.log.error(e, "no se pudo avisar al módulo desvinculado"));
     req.log.info({ by: req.user.sub, module: id }, "módulo desvinculado");
     emitToOwner(mod.ownerId, "module", { id, active: false });
     return { id, active: false };

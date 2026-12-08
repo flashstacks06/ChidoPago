@@ -30,6 +30,13 @@ model User {
   name           String?  // nombre de la persona (dueño o técnico)
   businessNumber String   @unique // ej. CP-48213; el técnico lo escribe al instalar
   createdAt      DateTime @default(now())
+  // Cuenta donde cobra el negocio, registrada en pey. La CLABE completa vive en pey, no aquí.
+  bankAccountId  String?
+  bankStatus     String?   // PENDING | PROCESSING | ACTIVE | ERROR (de pey)
+  bankHolder     String?
+  clabeLast4     String?
+  bankError      String?
+  bankCheckedAt  DateTime?
   modules        Module[]
 }
 

@@ -1,12 +1,18 @@
 import mqtt from "mqtt";
 import { config } from "./config.js";
 
+// "online" | "offline" (retained): si no es "online", los módulos quitan el QR y muestran "solo monedas".
+const SERVER_TOPIC = "chidopago/servidor/estado";
+const BEAT_MS = 15_000;
+
 const client = mqtt.connect(config.MQTT_URL, {
   username: config.MQTT_USERNAME,
   password: config.MQTT_PASSWORD,
   clientId: "chidopago-backend",
   clean: false, // sesión persistente
   reconnectPeriod: 2000,
+  keepalive: BEAT_MS / 1000, // si el proceso se cae o se cuelga, el broker publica el testamento en ~23 s
+  will: { topic: SERVER_TOPIC, payload: Buffer.from("offline"), qos: 1, retain: true },
 });
 
 client.on("error", (e) => console.error("mqtt error", e.message));
@@ -16,6 +22,28 @@ function subscribe(topic: string, qos: 0 | 1) {
   const run = () => client.subscribe(topic, { qos });
   client.on("connect", run);
   if (client.connected) run();
+}
+
+/** Anuncia a los módulos si el servidor puede cobrar. `check` falla (o no responde) cuando no puede, p. ej. sin base
+ *  de datos: el webhook de pey no se podría guardar. Llamar cuando el servidor ya atiende HTTP. */
+export function startHeartbeat(check: () => Promise<unknown>): void {
+  let state = "offline";
+  const publish = () => {
+    if (client.connected) client.publish(SERVER_TOPIC, state, { qos: 1, retain: true });
+  };
+  const beat = async () => {
+    const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("sin respuesta")), 5000).unref());
+    const next = await Promise.race([check(), timeout]).then(
+      () => "online",
+      (e) => (console.error("el servidor no puede cobrar:", e.message), "offline"),
+    );
+    if (next === state) return;
+    state = next;
+    publish();
+  };
+  client.on("connect", publish); // al reconectar: el testamento dejó "offline"
+  void beat();
+  setInterval(beat, BEAT_MS).unref();
 }
 
 export function publishCredit(
@@ -60,10 +88,13 @@ export interface ModuleConfigMsg {
   darkAuto: boolean;
   darkFrom: number;
   darkTo: number;
+  /** Solo en un módulo desvinculado: borra sus credenciales y queda "solo monedas". */
+  unlinked?: true;
 }
 
 /** El mensaje de config de un módulo, siempre armado igual (alta, cambios del técnico, reintentos). */
 export function moduleConfigMsg(m: {
+  active: boolean;
   configVersion: number;
   name: string;
   qrString: string | null;
@@ -94,6 +125,7 @@ export function moduleConfigMsg(m: {
     darkAuto: m.darkAuto,
     darkFrom: m.darkFrom,
     darkTo: m.darkTo,
+    ...(m.active ? {} : { unlinked: true as const }),
   };
 }
 

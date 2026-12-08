@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { createHash, randomBytes } from "node:crypto";
 import type { FastifyBaseLogger } from "fastify";
+import { bankReady, NOT_READY, refreshBank } from "./bank.js";
 import { config } from "./config.js";
 import { setMqttUser } from "./mosquittoUsers.js";
 import { moduleConfigMsg, publishConfig } from "./mqtt.js";
@@ -8,14 +9,36 @@ import { prisma } from "./payments.js";
 import { createFixedQr } from "./pey.js";
 
 export const ENROLL_TTL_MS = 10 * 60 * 1000;
+const RETIRE_MS = 5000; // lo que se le da al módulo para recibir el aviso antes de quitarle la clave
 const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
+
+/** Avisa a un módulo desvinculado (config retained) y, si está conectado, le quita la clave poco después.
+ *  Si está apagado la conserva hasta que vuelva: sin ella nunca recibiría el aviso. Con esa clave solo alcanza sus
+ *  propios temas, y el servidor ya no le acredita nada. */
+export async function retireModule(moduleId: string, online: boolean, log: FastifyBaseLogger): Promise<void> {
+  const mod = await prisma.module.findUnique({ where: { id: moduleId } });
+  // Los de credenciales fijas (sin deviceUid) no se desvinculan.
+  if (!mod || mod.active || !mod.deviceUid) return;
+  await publishConfig(mod.id, moduleConfigMsg(mod));
+  if (!online) return;
+  setTimeout(async () => {
+    try {
+      // Pudo volver a vincularse mientras tanto: entonces su clave nueva no se toca.
+      const now = await prisma.module.findUnique({ where: { id: moduleId }, select: { active: true } });
+      if (now && !now.active) await setMqttUser(config.MOSQUITTO_PASSWD_FILE, moduleId, randomBytes(24).toString("hex"));
+    } catch (e) {
+      log.error(e, "no se pudo quitar la clave del módulo desvinculado");
+    }
+  }, RETIRE_MS).unref();
+}
 
 export type ClaimResult = { ok: true; token: string; expiresAt: Date } | { ok: false; status: number; error: string };
 
 /** Un técnico autoriza vincular el módulo `deviceUid` al negocio. Devuelve el pase que la app le pasa al módulo por BLE. */
-export async function createEnrollment(techId: string, deviceUid: string, businessNumber: string): Promise<ClaimResult> {
+export async function createEnrollment(techId: string, deviceUid: string, businessNumber: string, log: FastifyBaseLogger): Promise<ClaimResult> {
   const owner = await prisma.user.findUnique({ where: { businessNumber } });
   if (!owner || owner.role !== "OWNER") return { ok: false, status: 404, error: "número de negocio no existe" };
+  if (!bankReady(await refreshBank(owner, log))) return { ok: false, status: 409, error: NOT_READY };
   const token = randomBytes(24).toString("base64url");
   const expiresAt = new Date(Date.now() + ENROLL_TTL_MS);
   // Un solo pase vigente por módulo: el nuevo anula los anteriores.
@@ -46,6 +69,7 @@ export async function redeemEnrollment(deviceUid: string, token: string, log: Fa
 
   const owner = await prisma.user.findUnique({ where: { id: enr.ownerId } });
   if (!owner) return { ok: false, status: 404, error: "negocio no existe" };
+  if (!bankReady(owner)) return { ok: false, status: 409, error: NOT_READY };
 
   const existing = await prisma.module.findUnique({ where: { deviceUid } });
   const secret = randomBytes(24).toString("hex");
@@ -54,7 +78,7 @@ export async function redeemEnrollment(deviceUid: string, token: string, log: Fa
   let qr: { id: string; qrString: string } | null = null;
   if (!existing || existing.ownerId !== owner.id || !existing.qrString) {
     try {
-      qr = await createFixedQr(name); // pey no permite borrar QRs: solo se crea uno si hace falta
+      qr = await createFixedQr(name, owner.bankAccountId!); // pey no permite borrar QRs: solo se crea uno si hace falta
     } catch (e) {
       log.error(e, "no se pudo crear el QR en pey");
       return { ok: false, status: 502, error: "no se pudo crear el QR en pey; vuelve a intentar" };

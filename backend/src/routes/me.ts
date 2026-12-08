@@ -1,3 +1,5 @@
+import { bankBody, bankDto, refreshBank, registerBank } from "../bank.js";
+import rateLimit from "@fastify/rate-limit";
 import { displayBody } from "../display.js";
 import { moduleConfigMsg, publishConfig } from "../mqtt.js";
 import type { FastifyPluginAsync } from "fastify";
@@ -16,6 +18,9 @@ const profileDto = (u: { email: string; name: string | null; businessName: strin
 });
 
 export const meRoutes: FastifyPluginAsync = async (app) => {
+  // Sin límite general: solo lo usa la ruta que llama a pey para registrar una cuenta.
+  await app.register(rateLimit, { global: false });
+
   app.addHook("onRequest", async (req, reply) => {
     try {
       await req.jwtVerify();
@@ -36,6 +41,18 @@ export const meRoutes: FastifyPluginAsync = async (app) => {
     return profileDto(await prisma.user.update({ where: { id: req.user.sub }, data: { name } }));
   });
 
+  // Cuenta de banco del negocio y cómo va su registro en pey.
+  app.get("/bank", async (req) => {
+    const u = await prisma.user.findUniqueOrThrow({ where: { id: req.user.sub } });
+    return bankDto(await refreshBank(u, req.log));
+  });
+
+  app.post("/bank", { config: { rateLimit: { max: 5, timeWindow: "1 hour" } } }, async (req, reply) => {
+    const r = await registerBank(req.user.sub, bankBody.parse(req.body), req.log);
+    if (!r.ok) return reply.code(r.status).send({ error: r.error });
+    return reply.code(201).send(bankDto(r.user));
+  });
+
   app.get("/today", async (req) => {
     const uid = req.user.sub;
     const user = await prisma.user.findUniqueOrThrow({ where: { id: uid } });
@@ -51,6 +68,8 @@ export const meRoutes: FastifyPluginAsync = async (app) => {
     return {
       business: user.businessName,
       businessNumber: user.businessNumber,
+      // Se actualiza en segundo plano; si cambia, la app recibe el evento "bank" y recarga.
+      bankStatus: (void refreshBank(user, req.log), bankDto(user).status),
       total,
       count: agg._count,
       average: agg._count ? Math.round((total / agg._count) * 100) / 100 : 0,

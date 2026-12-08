@@ -1,12 +1,14 @@
 import { Prisma } from "@prisma/client";
 import type { FastifyBaseLogger } from "fastify";
 import { z } from "zod";
+import { bankReady, NOT_READY, refreshBank } from "./bank.js";
+import { config } from "./config.js";
 import { moduleConfigMsg, publishConfig } from "./mqtt.js";
 import { prisma } from "./payments.js";
 import { createFixedQr } from "./pey.js";
 
 // Estos ids son usuarios MQTT con permisos propios (deploy/mosquitto/acl): un módulo no puede llamarse así.
-const RESERVED_IDS = new Set(["backend", "jetson"]);
+const RESERVED_IDS = new Set(["backend", "jetson", "servidor"]);
 
 export const createModuleSchema = z
   .object({
@@ -35,15 +37,20 @@ export async function createModuleWithQr(input: CreateModuleInput, log: FastifyB
     return { ok: false, status: 409, error: "ese número de módulo ya existe" };
   }
   let ownerId: string | undefined;
+  // Sin negocio (solo desde /admin, para la demo) cobra en la cuenta de ChidoPago.
+  let bankAccountId = config.PEY_BANK_ACCOUNT_ID;
   if (businessNumber) {
-    const owner = await prisma.user.findUnique({ where: { businessNumber } });
+    let owner = await prisma.user.findUnique({ where: { businessNumber } });
     if (!owner) return { ok: false, status: 404, error: "número de negocio no existe" };
+    owner = await refreshBank(owner, log);
+    if (!bankReady(owner)) return { ok: false, status: 409, error: NOT_READY };
     ownerId = owner.id;
+    bankAccountId = owner.bankAccountId!;
   }
 
   let qr;
   try {
-    qr = await createFixedQr(body.name);
+    qr = await createFixedQr(body.name, bankAccountId);
   } catch (e) {
     log.error(e, "no se pudo crear el QR en pey");
     return { ok: false, status: 502, error: "no se pudo crear el QR en pey; intenta de nuevo" };

@@ -4,8 +4,9 @@ import Fastify from "fastify";
 import { z } from "zod";
 import { config } from "./config.js";
 import { handleDeliveryResult, prisma, retryPendingCredits, sweepUnconfirmed } from "./payments.js";
+import { retireModule } from "./provision.js";
 import { reconcileAll } from "./reconcile.js";
-import { onModuleDiag, onModuleResult, onModuleState } from "./mqtt.js";
+import { onModuleDiag, onModuleResult, onModuleState, startHeartbeat } from "./mqtt.js";
 import { addSample, logDemo } from "./eventlog.js";
 import { emitToDemo, emitToOwner, initRealtime } from "./realtime.js";
 import { adminRoutes } from "./routes/admin.js";
@@ -59,6 +60,7 @@ onModuleState(async (id, online) => {
     const statusAt = new Date();
     const r = await prisma.module.updateMany({ where: { id }, data: { online, statusAt } });
     if (r.count === 0) return;
+    if (online) await retireModule(id, true, app.log); // desvinculado mientras estaba apagado
     const m = await prisma.module.findUnique({ where: { id }, select: { ownerId: true } });
     emitToOwner(m?.ownerId, "module", { id, online, statusAt: statusAt.toISOString() });
     emitToDemo(id, "module", { online });
@@ -107,3 +109,4 @@ if (config.RECONCILE_SECONDS > 0) {
 }
 
 await app.listen({ port: config.PORT, host: "0.0.0.0" });
+startHeartbeat(() => prisma.$queryRaw`SELECT 1`);

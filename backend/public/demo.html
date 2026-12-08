@@ -50,7 +50,7 @@ h1 #minPesos{color:var(--coin)}
 .cabinet{width:100%;border-radius:32px 32px 12px 12px;background:linear-gradient(105deg,#C9D9E4,#F7FBFD 28%,#E4EEF4 70%,#AFC3D1);padding:18px 22px 22px;color:var(--ink);box-shadow:0 40px 80px rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;gap:14px}
 .sign{width:100%;padding:10px;border-radius:14px;background:linear-gradient(180deg,#0A8BD6,#025C93);color:#fff;text-align:center;font:800 17px var(--display);letter-spacing:.06em;text-transform:uppercase}
 .module{position:relative;padding:12px 12px 8px;border-radius:20px;background:#0B1620;box-shadow:0 10px 24px rgba(6,20,31,.45);text-align:center}
-.screen{width:240px;height:360px;border-radius:8px;background:#fff;color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+.screen{position:relative;width:240px;height:320px;border-radius:8px;background:#fff;color:var(--ink);overflow:hidden;font-family:Inter,system-ui,sans-serif}
 .live{display:flex;justify-content:center;align-items:center;gap:8px;padding-top:8px;font-size:11px;font-weight:700;color:var(--live)}
 .hw{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .btn3{flex:1;padding:9px 4px;border-radius:10px;background:#fff;border:1px solid #B7C8D5;box-shadow:0 3px 0 #9FB4C3;font-size:11px;font-weight:800;text-align:center}
@@ -64,22 +64,16 @@ h1 #minPesos{color:var(--coin)}
 .waves svg+svg{animation-duration:29s;animation-direction:reverse;opacity:.45}
 @keyframes drift{to{transform:translateX(-50%)}}
 /* pantalla del módulo */
-.s-top{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid #E3EAF0}
-.s-logo{width:20px;height:20px;border-radius:6px;background:var(--blue);flex:none}
-.s-name{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.s-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;text-align:center}
-.s-body.home{gap:6px}
-.s-body .miniqr{width:170px;height:170px;image-rendering:pixelated}
-.s-title{font-size:19px;font-weight:800}.s-sub{font-size:11px;color:var(--ink2)}
-.check{width:64px;height:64px;border-radius:32px;background:var(--ok);display:flex;align-items:center;justify-content:center}
-.credit{width:100%;padding:10px;border-radius:10px;background:#E8F5EC;font-size:11px;line-height:1.35;color:#145C2B}
-.warnbox{width:100%;padding:10px;border-radius:10px;background:#FFF3E3;font-size:11px;line-height:1.35;color:#A04A00}
+.screen div,.screen img,.screen svg{position:absolute}
+.screen .t{left:0;right:0;text-align:center;line-height:20px;white-space:nowrap}
+.screen .t12{font-size:12px;font-weight:600}.screen .t15{font-size:15px;font-weight:700}.screen .t19{font-size:19px;font-weight:800;line-height:24px}
+.screen .t28{font-size:28px;font-weight:800;line-height:34px}.screen .t64{font-size:64px;font-weight:800;line-height:70px;letter-spacing:-.02em}
+.screen .l{left:48px;right:6px;text-align:left;overflow:hidden;text-overflow:ellipsis}
 
 /* ---- tubería del pago ---- */
 .pipe{background:var(--paper);color:var(--ink);padding:40px 0 48px}
 .pipe h2{font-size:28px;letter-spacing:-.02em}
 .flow{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:32px 0 0;padding:0;list-style:none}
-.flow::before{content:"";position:absolute;left:10%;right:10%;top:33px;height:8px;border-radius:4px;background:#CFE2EF}
 .flow li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
 .flow .ico{width:74px;height:74px;border-radius:50%;background:#fff;border:3px solid #CFE2EF;display:flex;align-items:center;justify-content:center;color:var(--blue);transition:background .3s,color .3s,transform .3s,border-color .3s}
 .flow svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -189,25 +183,46 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
 .perks span{font-size:14px;color:var(--ink2);line-height:1.4}
 .peyband .points li{border-color:rgba(255,255,255,.22);color:#E3F2FC}
 .peyband pre{border-color:rgba(255,255,255,.2)}
+.pipe{scroll-margin-top:64px}
+.phead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px}
+.status{margin:8px 0 0;font-size:15px;color:var(--ink2);font-weight:600;min-height:1.4em}
+.ctrl{display:flex;align-items:center;gap:14px}
+.clock{font:800 30px var(--display);color:var(--blue);min-width:3.6em;text-align:right}
+.go{background:var(--blue);border-color:var(--blue);color:#fff;padding:11px 20px;font-size:14px}
+.go:disabled{opacity:.55;cursor:default}
+.trackwrap{position:relative;margin-top:32px}.trackwrap .flow{margin:0}
+.rail{position:absolute;background:#CFE2EF;border-radius:4px;width:0;height:0}
+.rail i{position:absolute;left:0;top:0;border-radius:4px;background:var(--blue);width:0;height:100%;transition:width .55s ease,height .55s ease}
+.rail i::after{content:"";position:absolute;right:-9px;bottom:-5px;width:18px;height:18px;border-radius:50% 50% 50% 50%;background:var(--coin);box-shadow:0 0 0 6px rgba(244,183,64,.3);opacity:0}
+.rail.moving i::after{opacity:1}
+.flow li{cursor:pointer;z-index:1}
+.flow li:hover .ico{border-color:var(--accent)}
+.flow li.sel b{color:var(--blue);text-decoration:underline;text-underline-offset:5px}
+.flow li.now .ico{border-color:var(--coin);animation:ring 1s ease-out infinite}
+@keyframes ring{from{box-shadow:0 0 0 0 rgba(244,183,64,.7)}to{box-shadow:0 0 0 16px rgba(244,183,64,0)}}
+.explain{margin-top:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center;padding:20px;border-radius:18px;background:#fff;border:1px solid #D5DEE6;font-size:15px;line-height:1.55}
+@media (prefers-reduced-motion:reduce){.rail i{transition:none}.flow li.now .ico{animation:none}}
 @media (max-width:900px){
+  .explain{grid-template-columns:minmax(0,1fr)}
   .perks{grid-template-columns:1fr}
   .wiring{padding:28px 14px}
   nav{display:none}
   .hero .in,.split,.story .cols,.api{grid-template-columns:minmax(0,1fr)}
   .pay-card{grid-template-columns:1fr;justify-items:center}
-  .flow{grid-template-columns:1fr;gap:18px}.flow::before{left:33px;top:20px;bottom:20px;right:auto;width:8px;height:auto}
+  .flow{grid-template-columns:1fr;gap:18px}
   .flow li{display:grid;grid-template-columns:74px 1fr;column-gap:16px;text-align:left;align-items:center}
   .flow .ico{grid-row:1/3}.flow small{max-width:none}
   .ev .head{grid-template-columns:auto auto 1fr}.ev .what{grid-column:1/-1;grid-row:2}.ev .folio{justify-self:end}
   .fee{grid-template-columns:96px 1fr 88px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.waves svg{animation:none}.flow .ico,.track i{transition:none}}
+.apk{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 22px}.apk a{padding:11px 18px;border-radius:99px;background:var(--coin);color:var(--ink);font-weight:800;font-size:14px;text-decoration:none}.apk span{font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
 <header><div class="in">
   <div class="brand">Chido<span>Pago</span></div>
-  <nav aria-label="Secciones"><a href="#proyecto">Cómo funciona</a><a href="#pey">CoDi y pey</a><a href="#tiempos">Tiempos</a><a href="#registro">Registro</a><a href="#camara">Cámara</a></nav>
+  <nav aria-label="Secciones"><a href="#proyecto">Cómo funciona</a><a href="#pey">CoDi y pey</a><a href="#tiempos">Tiempos</a><a href="#registro">Registro</a><a href="#demo-video">Video</a><a href="#camara">En vivo</a></nav>
   <div class="badge"><span class="dot off" id="modDot"></span><span id="modText">Conectando…</span></div>
 </div></header>
 <div id="err" role="alert"></div>
@@ -219,12 +234,14 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
       <h1>Paga <span id="minPesos">$1</span> con CoDi.<br><em>La máquina responde.</em></h1>
       <p class="lead">ChidoPago hace que las purificadoras de garrafón que ya existen cobren con CoDi. Este es el QR del módulo de demo: el pago es real y se procesa en producción con pey.</p>
       <ul class="chips"><li>0% de comisión por venta</li><li>Sin modificar la máquina</li><li>Las monedas siguen sirviendo</li></ul>
+      <p class="apk"><a href="/demo/chidopago.apk" download>Descargar la app para Android</a><span>Para dueños y técnicos. Android pedirá permitir la instalación.</span></p>
       <div class="pay-card">
         <div class="qrbox"><img id="qr" alt="Código QR de CoDi del módulo de demo" hidden><div class="noqr" id="noqr">Cargando QR…</div></div>
         <div>
           <p class="codi-label">Cobro CoDi · generado con pey</p>
           <h2>Pruébalo desde tu banco</h2>
           <ol><li>Escanea el QR con tu app (CoDi).</li><li>Escribe <strong id="minPesos2">$1</strong> y confirma.</li><li>Mira la pantalla de la máquina.</li></ol>
+          <p class="who">¿Estás en el celular? Abre esta página en una computadora para escanear el QR.</p>
           <p class="who">El pago es real: lo recibe el equipo de ChidoPago en su cuenta. Es una prueba de la demo; no compras ningún producto.</p>
         </div>
       </div>
@@ -247,6 +264,15 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
     <svg viewBox="0 0 2400 100" preserveAspectRatio="none"><path fill="#7CC4F2" d="M0 50 C150 10 300 90 450 50 S750 10 900 50 S1200 90 1350 50 S1650 10 1800 50 S2100 90 2250 50 L2400 50 V100 H0Z"/></svg>
   </div>
 </div>
+
+<div class="pipe" id="recorrido"><div class="in">
+  <div class="phead">
+    <div><h2>De tu teléfono a la llave de agua</h2><p class="status" id="pStatus" role="status">Esperando un pago. Toca un paso para ver qué pasa ahí.</p></div>
+    <div class="ctrl"><span class="clock" id="clock">0.0 s</span><button type="button" class="go" id="replay">Ver ejemplo animado</button></div>
+  </div>
+  <div class="trackwrap" id="trackwrap"><div class="rail" id="rail" aria-hidden="true"><i id="fill"></i></div><ol class="flow" id="flow"><li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 18h4M9 8h3v3H9zM14 8h1M14 11h1"/></svg></span><b>Pagas con CoDi</b><small>El dinero va directo a la cuenta registrada en pey.</small></li><li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg></span><b>pey avisa</b><small>Webhook firmado. Verificamos la firma antes de actuar.</small></li><li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01"/></svg></span><b>El servidor decide</b><small>Ubica la máquina, descarta repetidos y publica por MQTT.</small></li><li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span><b>El módulo pulsa</b><small>El ESP32 da pulsos, como si cayeran monedas.</small></li><li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></svg></span><b>Sale el agua</b><small>Eliges el producto con los botones de siempre.</small></li></ol></div>
+  <div class="explain" id="explain" aria-live="polite" hidden></div>
+</div></div>
 
 <div class="story" id="proyecto"><div class="in">
   <div class="cols">
@@ -315,11 +341,6 @@ Authorization: Bearer ••••••••
   </section>
 </div></div>
 
-<div class="pipe"><div class="in">
-  <h2>De tu teléfono a la llave de agua</h2>
-  <ol class="flow" id="flow"><li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 18h4M9 8h3v3H9zM14 8h1M14 11h1"/></svg></span><b>Pagas con CoDi</b><small>El dinero va directo a la cuenta registrada en pey.</small></li><li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg></span><b>pey avisa</b><small>Webhook firmado. Verificamos la firma antes de actuar.</small></li><li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01"/></svg></span><b>El servidor decide</b><small>Ubica la máquina, descarta repetidos y publica por MQTT.</small></li><li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span><b>El módulo pulsa</b><small>El ESP32 da pulsos, como si cayeran monedas.</small></li><li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></svg></span><b>Sale el agua</b><small>Eliges el producto con los botones de siempre.</small></li></ol>
-</div></div>
-
 <main class="in dark">
   <section class="block" id="tiempos">
     <div class="title"><h2>Recorrido del último pago</h2><p class="sub" id="wTitle">Esperando el primer pago.</p></div>
@@ -350,6 +371,12 @@ Authorization: Bearer ••••••••
         <dl><dt>Encendido hace</dt><dd id="up">—</dd><dt>Memoria libre</dt><dd id="heap">—</dd><dt>Mínimo de memoria</dt><dd id="minheap">—</dd><dt>Último arranque</dt><dd id="rst">—</dd><dt>Firmware</dt><dd id="fw">—</dd><dt>Muestra recibida</dt><dd id="seen">—</dd></dl>
       </aside>
     </div>
+  </section>
+
+  <section class="block" id="demo-video">
+    <h2>Un cobro completo en video</h2>
+    <p class="sub">¿Sin CoDi a la mano? En este video se ve un cobro de principio a fin.</p>
+    <div class="video" id="clip"><div>El video aparecerá aquí.<br><small>Un cobro completo: escaneo, pago, pantalla y máquina.</small></div></div>
   </section>
 
   <section class="block" id="camara">
@@ -429,37 +456,58 @@ Authorization: Bearer ••••••••
   }
 
   /* ---------- réplica de la pantalla ---------- */
+  // Réplica de las pantallas del módulo: mismas posiciones y textos que firmware/src/ui.cpp (240x320).
+  function box(css, cls, text) {
+    var e = el('div', cls, text);
+    e.style.cssText = css;
+    $('screen').appendChild(e);
+    return e;
+  }
+  // Renglón de texto centrado en la altura y.
+  function line(y, size, color, text) {
+    var h = { 12: 20, 15: 20, 19: 24, 28: 34, 64: 70 }[size];
+    return box('top:' + (y - h / 2) + 'px;color:' + color, 't t' + size, text);
+  }
+  function art(svg) { $('screen').insertAdjacentHTML('beforeend', '<svg width="240" height="320" viewBox="0 0 240 320" style="left:0;top:0" aria-hidden="true">' + svg + '</svg>'); }
+
   function renderScreen() {
     var s = $('screen'), m = state.module;
     s.textContent = '';
-    var top = el('div', 's-top');
-    top.appendChild(el('div', 's-logo'));
-    top.appendChild(el('div', 's-name', m.name));
-    s.appendChild(top);
-
-    var body = el('div', 's-body');
+    var accent = /^#[0-9A-Fa-f]{6}$/.test(m.accent || '') ? m.accent : '#0277BD';
+    var rgb = parseInt(accent.slice(1), 16);
+    var onAccent = ((rgb >> 16) * 299 + ((rgb >> 8) & 255) * 587 + (rgb & 255) * 114) / 1000 > 140 ? '#10212E' : '#fff';
     if (paid) {
-      var ck = el('div', 'check');
-      ck.innerHTML = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>';
-      body.appendChild(ck);
-      body.appendChild(el('div', 's-title', '¡Pago recibido!'));
-      body.appendChild(el('div', 's-sub', money(paid.amount) + ' · Folio #' + paid.folio));
-      var c = el('div', 'credit');
-      c.appendChild(el('strong', null, 'Tienes ' + money(paid.amount) + ' de crédito'));
-      c.appendChild(document.createElement('br'));
-      c.appendChild(document.createTextNode('Elige tu producto en la máquina.'));
-      body.appendChild(c);
+      s.style.background = '#1B7F3B';
+      art('<circle cx="120" cy="52" r="36" fill="#2E9A52"/><circle cx="120" cy="52" r="28" fill="#fff"/><path d="M107 53l9 9 18-19" fill="none" stroke="#1B7F3B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>');
+      line(108, 19, '#fff', '¡Pago recibido!');
+      line(158, 64, '#fff', money(paid.amount));
+      box('left:12px;top:204px;width:216px;height:80px;border-radius:14px;background:#fff');
+      line(226, 19, '#1B7F3B', 'Elige tu producto');
+      line(249, 12, '#4A5A67', 'con los botones de la máquina,');
+      line(266, 12, '#4A5A67', 'como siempre');
+      line(303, 12, '#CFE9D8', 'Folio #' + paid.folio);
     } else if (!m.online) {
-      body.appendChild(el('div', 's-title', 'Por ahora solo monedas'));
-      body.appendChild(el('div', 'warnbox', 'El pago con CoDi no está disponible en este momento. Las monedas funcionan como siempre.'));
+      s.style.background = '#F4F7FA';
+      line(21, 15, '#10212E', m.name);
+      box('left:0;top:42px;width:240px;height:1px;background:#E3EAF0');
+      art('<circle cx="120" cy="100" r="40" fill="#FDEBD3"/><path d="M110 108a14 14 0 0 1 20 0M102 100a26 26 0 0 1 36 0M94 92a37 37 0 0 1 52 0" fill="none" stroke="#A04A00" stroke-width="4"/><circle cx="120" cy="117" r="5" fill="#A04A00"/><path d="M99 79l42 42" stroke="#FDEBD3" stroke-width="9" stroke-linecap="round"/><path d="M99 79l42 42" stroke="#A04A00" stroke-width="4.5" stroke-linecap="round"/>');
+      line(172, 28, '#A04A00', 'Solo monedas');
+      line(206, 15, '#10212E', 'El pago con CoDi no está');
+      line(226, 15, '#10212E', 'disponible por ahora');
+      box('left:12px;top:256px;width:216px;height:48px;border-radius:14px;background:#fff');
+      box('left:27px;top:267px;width:26px;height:26px;border-radius:13px;background:#FFC46B;color:#10212E;font:700 15px/26px Inter,sans-serif;text-align:center', null, '$');
+      box('left:62px;top:270px;color:#10212E', 't12', 'Funcionan como siempre');
     } else {
-      body.className = 's-body home';
-      body.appendChild(el('div', 's-sub', 'Paga con CoDi'));
-      if (m.qrSvg) { var q = el('img', 'miniqr'); q.alt = ''; q.src = svgUrl(m.qrSvg); body.appendChild(q); }
-      body.appendChild(el('div', 's-sub', 'Escanea con la app de tu banco'));
-      body.appendChild(el('div', 's-sub', '¿Traes monedas? Úsalas como siempre.'));
+      s.style.background = '#fff';
+      art('<rect x="8" y="5" width="32" height="32" rx="8" fill="' + accent + '"/><path d="M23.4 9c3.4 4.600 7.4 9 7.4 13.600a7.4 7.4 0 0 1-14.800 0c0-4.600 4-9 7.4-13.600z" fill="#fff"/><path d="M20 23l2.800 2.800 4.4-5" fill="none" stroke="' + accent + '" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32.600" cy="29.600" r="4.800" fill="' + accent + '"/><circle cx="32.600" cy="29.600" r="3.800" fill="#FFC46B"/>');
+      var tag = !!m.tagline;
+      box('top:' + (tag ? 3 : 11) + 'px;color:#10212E', 't t15 l', m.name);
+      if (tag) box('top:21px;color:#4A5A67', 't t12 l', m.tagline);
+      if (m.qrSvg) { var q = el('img'); q.alt = ''; q.src = svgUrl(m.qrSvg); q.style.cssText = 'left:4px;top:42px;width:232px;height:232px;image-rendering:pixelated'; s.appendChild(q); }
+      box('left:0;top:277px;width:240px;height:43px;background:' + accent);
+      line(290, 19, onAccent, 'Paga con CoDi');
+      line(309, 12, onAccent, 'Escanea y escribe pesos enteros');
     }
-    s.appendChild(body);
   }
 
   function showPaid(p) {
@@ -616,17 +664,29 @@ Authorization: Bearer ••••••••
   }
 
   /* ---------- cámara y pie ---------- */
+  function player(id, query, title) {
+    var f = document.createElement('iframe');
+    // El servidor manda "no-referrer" y sin referente YouTube rechaza el video incrustado (error 153).
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    f.src = 'https://www.youtube.com/embed/' + id + query;
+    f.title = title;
+    f.allow = 'autoplay; encrypted-media; picture-in-picture';
+    f.allowFullscreen = true;
+    return f;
+  }
+
   function renderExtras() {
     var v = $('video');
     if (state.youtubeId && /^[A-Za-z0-9_-]{6,20}$/.test(state.youtubeId) && !v.querySelector('iframe')) {
       v.textContent = '';
       v.className = 'video on';
-      var f = document.createElement('iframe');
-      f.src = 'https://www.youtube.com/embed/' + state.youtubeId + '?autoplay=1&mute=1';
-      f.title = 'Transmisión en vivo de la máquina';
-      f.allow = 'autoplay; encrypted-media; picture-in-picture';
-      f.allowFullscreen = true;
-      v.appendChild(f);
+      v.appendChild(player(state.youtubeId, '?autoplay=1&mute=1', 'Transmisión en vivo de la máquina'));
+    }
+    var m = /^https:\/\/(?:www\.|m\.)?(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|live\/|embed\/))([A-Za-z0-9_-]{11})/.exec(state.videoUrl || '');
+    if (m && !$('clip').querySelector('iframe')) {
+      $('clip').textContent = '';
+      $('clip').className = 'video on';
+      $('clip').appendChild(player(m[1], '', 'Video de un cobro completo'));
     }
     var l = $('videoLink');
     l.textContent = '';
@@ -634,11 +694,12 @@ Authorization: Bearer ••••••••
       l.appendChild(document.createTextNode('¿Sin CoDi a la mano? Mira el '));
       var a = document.createElement('a');
       a.href = state.videoUrl; a.rel = 'noopener'; a.textContent = 'video de 3 minutos';
+      a.target = '_blank';
       l.appendChild(a);
     }
   }
 
-  function renderAll() { renderModule(); renderScreen(); renderPays(); renderExtras(); renderWater(); }
+  function renderAll() { renderModule(); renderScreen(); renderPays(); renderExtras(); renderWater(); labelReplay(); }
 
   function load() {
     return fetch('/demo/state', { cache: 'no-store' })
@@ -647,15 +708,149 @@ Authorization: Bearer ••••••••
       .catch(function () { showError(state ? 'Reconectando…' : 'La demo no está disponible por ahora.'); });
   }
 
-  /* ---------- tubería: se enciende hasta donde va el pago ---------- */
-  var lit = 0, litFolio = 0;
-  function light(p) {
-    if (p.isTest || p.folio < litFolio) return;
-    if (p.folio !== litFolio) { litFolio = p.folio; lit = 0; Array.prototype.forEach.call($('flow').children, function (li) { li.className = ''; }); }
-    var upTo = { PAGADA: 3, ACREDITADA: 3, ENTREGADA: 4 }[p.status] || 2;
-    for (var i = lit; i < upTo; i++) (function (li, n) { setTimeout(function () { li.className = 'hit'; }, n * 250); })($('flow').children[i], i - lit);
-    lit = Math.max(lit, upTo);
+  /* ---------- recorrido animado ---------- */
+  var steps = Array.prototype.slice.call($('flow').children);
+  var at = -1, target = -1, moving = null, tick = null, litFolio = 0, replaying = false;
+  var closing = false, idle = null, doneFolio = 0, IDLE_TEXT = $('pStatus').textContent;
+  var EXPLAIN = [
+    ['Escaneas el QR fijo con la app de tu banco y escribes el monto. El dinero va de tu cuenta a la del dueño.', 'QR CoDi · amount: 0 (tú escribes la cantidad)'],
+    ['pey le avisa a nuestro servidor con un webhook firmado. Sin firma válida, no se hace nada.', 'POST /webhooks/pey\ntype: codi.qr.payment_received\nwebhook-signature: ••••'],
+    ['Con codiQrId sabe qué máquina es, con transactionId descarta repetidos y publica el crédito.', 'chidopago/<id>/orden/pagada\n{ "folio": …, "pesos": …, "transactionId": … }'],
+    ['El módulo guarda el crédito, da un pulso por peso y confirma al terminar.', 'chidopago/<id>/orden/resultado\n{ "folio": …, "ok": true }'],
+    ['La máquina ya tiene el crédito, igual que con monedas. Tú eliges el producto con sus botones.', 'Sin cambios en la máquina']
+  ];
+
+  function center(i) {
+    var box = $('trackwrap').getBoundingClientRect(), r = steps[i].querySelector('.ico').getBoundingClientRect();
+    return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };
   }
+
+  // La línea va del centro del primer icono al del último, horizontal o vertical según el ancho.
+  function layoutRail() {
+    var a = center(0), z = center(steps.length - 1), rail = $('rail'), fill = $('fill');
+    var vertical = Math.abs(z.x - a.x) < 10;
+    var p = at < 0 ? null : center(at);
+    rail.style.left = (vertical ? a.x - 4 : a.x) + 'px';
+    rail.style.top = (vertical ? a.y : a.y - 4) + 'px';
+    rail.style.width = (vertical ? 8 : z.x - a.x) + 'px';
+    rail.style.height = (vertical ? z.y - a.y : 8) + 'px';
+    fill.style.width = vertical ? '100%' : (p ? p.x - a.x : 0) + 'px';
+    fill.style.height = vertical ? (p ? p.y - a.y : 0) + 'px' : '100%';
+  }
+
+  function paint() {
+    steps.forEach(function (li, i) {
+      li.classList.toggle('hit', i <= at && i < 4);
+      li.classList.toggle('now', (i === at + 1 && at >= 0 && at < 3) || (i === 4 && at === 4));
+    });
+    $('rail').classList.toggle('moving', at >= 0 && at < 4);
+    layoutRail();
+  }
+
+  function advance() {
+    if (moving) return;
+    if (at >= target) {
+      // Terminado el recorrido, se deja ver 5 s y vuelve a esperar otro pago.
+      if (closing && !idle) idle = setTimeout(restart, 5000);
+      return;
+    }
+    at++;
+    paint();
+    moving = setTimeout(function () { moving = null; advance(); }, replaying ? 1100 : 600);
+  }
+
+  function reset() {
+    clearTimeout(moving); moving = null; clearInterval(tick); tick = null;
+    clearTimeout(idle); idle = null; closing = false;
+    at = target = -1;
+    $('clock').textContent = '0.0 s';
+    paint();
+  }
+
+  function restart() {
+    doneFolio = litFolio;
+    reset();
+    $('pStatus').textContent = IDLE_TEXT;
+  }
+
+  function startClock() {
+    var t0 = Date.now();
+    clearInterval(tick);
+    tick = setInterval(function () {
+      var s = (Date.now() - t0) / 1000;
+      $('clock').textContent = s.toFixed(1) + ' s';
+      if (s > 60) clearInterval(tick);
+    }, 100);
+  }
+
+  function stopClock(ms) {
+    clearInterval(tick); tick = null;
+    $('clock').textContent = ms != null ? (ms / 1000).toFixed(1) + ' s' : '—';
+  }
+
+  // Pago en vivo: avanza solo hasta donde el servidor confirma.
+  function light(p) {
+    if (p.isTest || p.folio < litFolio || p.folio === doneFolio) return;
+    if (p.folio !== litFolio || replaying) {
+      replaying = false; $('replay').disabled = false;
+      litFolio = p.folio; reset(); startClock();
+    }
+    var name = 'Pago #' + p.folio + ' de ' + money(p.amount);
+    closing = p.status === 'ENTREGADA' || p.status === 'POR_RESOLVER';
+    if (p.status === 'ENTREGADA') { target = 4; stopClock(p.deliverMs); $('pStatus').textContent = name + ': crédito en la máquina. Falta elegir el producto.'; }
+    else if (p.status === 'ACREDITADA') { target = 2; $('pStatus').textContent = name + ': crédito enviado, el módulo está dando pulsos.'; }
+    else if (p.status === 'POR_RESOLVER') { target = 1; stopClock(null); $('pStatus').textContent = name + ': quedó por resolver (centavos o monto fuera de rango).'; }
+    else { target = 1; $('pStatus').textContent = name + ': pey ya avisó.'; }
+    advance();
+  }
+
+  function delivered() {
+    return state && state.payments.filter(function (p) { return !p.isTest && p.status === 'ENTREGADA'; })[0];
+  }
+
+  function labelReplay() {
+    var p = delivered();
+    $('replay').textContent = p ? 'Repetir el pago #' + p.folio : 'Ver ejemplo animado';
+  }
+
+  $('replay').addEventListener('click', function () {
+    var p = delivered(), btn = this;
+    reset();
+    replaying = true; btn.disabled = true;
+    $('clock').textContent = '—';
+    $('pStatus').textContent = p ? 'Repetición del pago #' + p.folio + ', en cámara lenta.' : 'Ejemplo animado. No es un pago real.';
+    target = 4;
+    closing = true;
+    advance();
+    setTimeout(function () {
+      if (!replaying) return;
+      replaying = false; btn.disabled = false;
+      $('clock').textContent = p && p.deliverMs != null ? (p.deliverMs / 1000).toFixed(1) + ' s' : '—';
+    }, 5600);
+  });
+
+  steps.forEach(function (li, i) {
+    li.tabIndex = 0;
+    li.setAttribute('role', 'button');
+    function open() {
+      var box = $('explain'), was = li.classList.contains('sel');
+      steps.forEach(function (x) { x.classList.remove('sel'); });
+      box.textContent = '';
+      box.hidden = was;
+      if (!was) {
+        li.classList.add('sel');
+        box.appendChild(el('div', null, EXPLAIN[i][0]));
+        box.appendChild(el('pre', null, EXPLAIN[i][1]));
+      }
+      layoutRail();
+    }
+    li.addEventListener('click', open);
+    li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  });
+
+  window.addEventListener('resize', layoutRail);
+  if (document.fonts) document.fonts.ready.then(layoutRail);
+  layoutRail();
 
   /* ---------- tiempo real ---------- */
   function upsert(p) {
@@ -681,6 +876,7 @@ Authorization: Bearer ••••••••
       renderPays();
       renderWater();
       light(p);
+      labelReplay();
       // El módulo muestra "Pago recibido" cuando recibe el crédito (ACREDITADA).
       if (!p.isTest && p.status === 'ACREDITADA' && (!prev || prev.status !== 'ACREDITADA')) showPaid(p);
     });

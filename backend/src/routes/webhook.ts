@@ -1,5 +1,6 @@
 import type { FastifyPluginAsync } from "fastify";
 import { Webhook } from "standardwebhooks";
+import { handleBankUpdated } from "../bank.js";
 import { config } from "../config.js";
 import { handlePaymentReceived } from "../payments.js";
 
@@ -21,6 +22,7 @@ export const webhookRoutes: FastifyPluginAsync = async (app) => {
     }
     // ASUNCIÓN: el evento puede venir como {type, data:{...}} o plano. Verificar con un webhook real.
     const data = event.data ?? event;
+    if (event.type === "bank.account.updated") return { outcome: await handleBankUpdated(String(data.bankAccountId ?? "")) };
     if (event.type && event.type !== "codi.qr.payment_received") return { ignored: true };
     return { outcome: await handlePaymentReceived(data, { signed: true }) };
   });
