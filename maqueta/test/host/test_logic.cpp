@@ -80,7 +80,16 @@ static void test_vending_millis_wrap() {
   assert(!v.pumpOn(t + 4000));
 }
 
+static void test_vending_progress() {
+  Vending v(P, 2, 1);
+  v.addPulses(8);
+  assert(v.press(1, 1000) == Vending::Started);
+  assert(v.current() == 1);
+  assert(v.percent(1000) == 0 && v.percent(2000) == 50 && v.percent(9000) == 100);
+}
+
 int main() {
+  test_vending_progress();
   test_counts_clean_pulses();
   test_ignores_bounce_and_glitches();
   test_counter_millis_wrap();

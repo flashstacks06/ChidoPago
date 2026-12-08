@@ -1,13 +1,16 @@
 // Maqueta de máquina de garrafones.
 //
-//  Módulo ChidoPago (salida del PC817) ──► PIN_PULSE_IN   (entrada con pull-up: el pulso la lleva a GND)
-//  Botón "moneda" ──► PIN_BTN_COIN          (simula el monedero: suma $1, prueba que las monedas siguen sirviendo)
+//  Bornera del módulo: 1 = +12 V, 2 = GND (unido al GND de este ESP32), 3 = PIN_PULSE_IN
+//  Monedero ICT UCAES, cable azul (drenador abierto) ──► PIN_PULSE_IN   (la misma línea, pull-up a 3V3)
 //  Botones de producto ──► PIN_BTN_PROD1/2  (a GND)
-//  PIN_PUMP ──► LED (con resistencia) o relé de la bomba
+//  Botón "moneda" ──► PIN_BTN_COIN          (respaldo si el monedero no está: suma $1)
+//  PIN_PUMP ──► relé de la bomba (la bomba con su propia fuente)
+//  Pantalla: crédito, productos y avance del despacho (screen.cpp)
 //
 // Es un demo: no sustituye una máquina real ni mide agua.
 #include <Arduino.h>
 #include "pulse_counter.h"
+#include "screen.h"
 #include "vending.h"
 
 #ifndef PULSES_PER_PESO
@@ -16,23 +19,46 @@
 #ifndef PULSE_ACTIVE_LOW
 #define PULSE_ACTIVE_LOW 1      // el opto cierra la línea a GND al pulsar
 #endif
+#ifndef PUMP_ACTIVE_LOW
+#define PUMP_ACTIVE_LOW 1
+#endif
+#define NOTICE_MS 2000          // cuánto se muestra "Faltan $X"
 #define DEBOUNCE_MS 5           // los pulsos del módulo duran ~50 ms
 #define BTN_DEBOUNCE_MS 30
 
 static const Product PRODUCTS[] = {
-    {"Garrafon 20 L", 15, 4000},
+    {"Garrafón 20 L", 15, 4000},
     {"Medio 10 L", 8, 2000},
 };
 static const int N_PRODUCTS = sizeof(PRODUCTS) / sizeof(PRODUCTS[0]);
 
 static PulseCounter line(DEBOUNCE_MS);       // pulsos del módulo
 static Vending machine(PRODUCTS, N_PRODUCTS, PULSES_PER_PESO);
+static Screen screen;
+static uint32_t missing = 0, noticeAt = 0;
+
+// La línea se muestrea en su propia tarea: dibujar la pantalla tarda más que un pulso.
+static portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
+static void pulseTask(void*) {
+  for (;;) {
+    bool level = digitalRead(PIN_PULSE_IN) == (PULSE_ACTIVE_LOW ? LOW : HIGH);
+    portENTER_CRITICAL(&mux);
+    line.sample(level, millis());
+    portEXIT_CRITICAL(&mux);
+    vTaskDelay(1);  // 1 ms
+  }
+}
+
+static void setPump(bool on) {
+  digitalWrite(PIN_PUMP, (on != (PUMP_ACTIVE_LOW != 0)) ? HIGH : LOW);
+}
 
 // Botón con antirrebote: true una sola vez por pulsación.
 struct Button {
   uint8_t pin;
   bool stable = false, cand = false;
   uint32_t since = 0;
+  explicit Button(uint8_t p) : pin(p) {}
   bool pressed(uint32_t now) {
     bool raw = digitalRead(pin) == LOW;
     if (raw == stable) { cand = stable; return false; }
@@ -52,10 +78,13 @@ static void logCredit(const char* source, uint32_t pesos) {
 static void buy(int idx) {
   switch (machine.press(idx, millis())) {
     case Vending::Started:
+      noticeAt = 0;
       Serial.printf("[%lu] COMPRA %s $%u -> bomba %lu ms, saldo $%lu\n", (unsigned long)millis(), PRODUCTS[idx].name,
                     PRODUCTS[idx].price, (unsigned long)PRODUCTS[idx].runMs, (unsigned long)machine.credit());
       break;
     case Vending::NoCredit:
+      missing = PRODUCTS[idx].price - machine.credit();
+      noticeAt = millis() ? millis() : 1;
       Serial.printf("[%lu] SIN CREDITO para %s ($%u), saldo $%lu\n", (unsigned long)millis(), PRODUCTS[idx].name,
                     PRODUCTS[idx].price, (unsigned long)machine.credit());
       break;
@@ -73,8 +102,11 @@ void setup() {
   pinMode(PIN_BTN_COIN, INPUT_PULLUP);
   pinMode(PIN_BTN_PROD1, INPUT_PULLUP);
   pinMode(PIN_BTN_PROD2, INPUT_PULLUP);
+  setPump(false);  // antes de pinMode, para que el relé no chasquee al encender
   pinMode(PIN_PUMP, OUTPUT);
-  digitalWrite(PIN_PUMP, LOW);
+  setPump(false);
+  screen.begin(PRODUCTS, N_PRODUCTS);
+  xTaskCreatePinnedToCore(pulseTask, "pulses", 2048, nullptr, 5, nullptr, 1);
   Serial.println("Maqueta lista. Esperando pulsos del módulo.");
 }
 
@@ -82,9 +114,9 @@ void loop() {
   uint32_t now = millis();
 
   // Línea de pulsos (módulo o monedero real)
-  bool level = digitalRead(PIN_PULSE_IN) == (PULSE_ACTIVE_LOW ? LOW : HIGH);
-  line.sample(level, now);
+  portENTER_CRITICAL(&mux);
   uint32_t pulses = line.take();
+  portEXIT_CRITICAL(&mux);
   if (pulses) {
     uint32_t pesos = machine.addPulses(pulses);
     if (pesos) logCredit("modulo", pesos);
@@ -97,6 +129,11 @@ void loop() {
   if (btn1.pressed(now)) buy(0);
   if (btn2.pressed(now)) buy(1);
 
-  digitalWrite(PIN_PUMP, machine.pumpOn(now) ? HIGH : LOW);
-  delay(1);  // muestreo a 1 kHz: sobra para pulsos de ~50 ms
+  now = millis();
+  bool pumping = machine.pumpOn(now);
+  setPump(pumping);
+  if (noticeAt && now - noticeAt > NOTICE_MS) noticeAt = 0;
+  if (pumping) screen.dispensing(machine.current(), machine.percent(now), machine.credit());
+  else screen.idle(machine.credit(), noticeAt ? missing : 0);
+  delay(5);
 }

@@ -34,6 +34,7 @@ class Vending {
     running_ = true;
     start_ = now;
     runMs_ = p_[idx].runMs;
+    current_ = idx;
     return Started;
   }
 
@@ -45,11 +46,20 @@ class Vending {
 
   uint32_t credit() const { return credit_; }
 
+  // Producto que se está despachando (válido mientras pumpOn()) y avance de 0 a 100.
+  int current() const { return current_; }
+  int percent(uint32_t now) const {
+    if (!running_ || !runMs_) return 100;
+    uint32_t t = now - start_;
+    return t >= runMs_ ? 100 : (int)((uint64_t)t * 100 / runMs_);
+  }
+
  private:
   const Product* p_;
   int n_;
   uint32_t perPeso_;
   uint32_t rem_ = 0, credit_ = 0;
   bool running_ = false;
+  int current_ = 0;
   uint32_t start_ = 0, runMs_ = 0;
 };
