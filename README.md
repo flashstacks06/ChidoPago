@@ -16,6 +16,12 @@ Un módulo ESP32 que agrega el pago con QR sin modificar la máquina.</p>
 
 Proyecto para el **Hackatón México 2026** (CoDi + API de pey).
 
+<p align="center">
+  <img src="docs/render-modulo.png" height="420" alt="Render del módulo ChidoPago con el QR en pantalla">
+  <img src="docs/render-maqueta.png" height="420" alt="Render de la maqueta de purificadora con el módulo instalado">
+  <br><sub>Renders 3D desde los diseños de Fusion: el módulo y la maqueta de demostración. El QR es de ejemplo.</sub>
+</p>
+
 ## Contenido
 
 - [El problema](#el-problema)
@@ -131,6 +137,11 @@ ChidoPago no toca el dinero: pey lo envía a la cuenta ligada al QR.
 - **Configuración remota:** nombre, logo, color, montos y pulsos llegan por MQTT, con número de versión.
 - **Carcasa:** archivos de impresión en [`diseno/carcasa/`](diseno/carcasa/).
 
+<p align="center">
+  <img src="docs/render-despiece.png" width="720" alt="Despiece del módulo: frente, pantalla, placa con componentes, tapa y tornillos">
+  <br><sub>Despiece del módulo: frente, pantalla, placa electrónica, tapa y tornillos (componentes simplificados).</sub>
+</p>
+
 ### Tópicos MQTT
 
 | Tópico | Contenido |
@@ -149,11 +160,6 @@ ChidoPago no toca el dinero: pey lo envía a la cuenta ligada al QR.
 - **[Demo pública](https://chidopago.duckdns.org/demo):** réplica de la pantalla del módulo y registro de cada pago en tiempo real.
 - **Maqueta:** un segundo ESP32 hace de máquina, cuenta los pulsos y mueve un relé. Planos en [`diseno/maqueta/`](diseno/maqueta/).
 - **Jetson:** transmite la cámara con el último pago sobrepuesto.
-
-<p align="center">
-  <img src="diseno/maqueta/vista.png" width="380" alt="Render de la maqueta de purificadora con el módulo ChidoPago">
-  <br><sub>Render 3D de la maqueta de demostración.</sub>
-</p>
 
 ## Estructura del repositorio
 
