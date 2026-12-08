@@ -165,6 +165,14 @@ ChidoPago no toca el dinero: pey lo envía a la cuenta ligada al QR.
   <br><sub>App del dueño: inicio, pagos, módulo y pago por resolver. Capturas generadas desde el código de la app (datos de ejemplo).</sub>
 </p>
 
+<p align="center">
+  <img src="docs/app/tecnico-cerca.png" width="200" alt="App del técnico: módulos cerca por Bluetooth">
+  <img src="docs/app/tecnico-codigo.png" width="200" alt="App del técnico: verificación del código de vinculación">
+  <img src="docs/app/tecnico-wifi.png" width="200" alt="App del técnico: elegir el Wi-Fi del negocio">
+  <img src="docs/app/tecnico-remoto.png" width="200" alt="App del técnico: cobro de prueba y ajustes del monedero">
+  <br><sub>App del técnico: buscar el módulo, verificar el código, configurar el Wi-Fi y hacer un cobro de prueba (datos de ejemplo).</sub>
+</p>
+
 - **App del dueño:** ventas del día, pagos con folio, estado de cada módulo, cuenta de banco y personalización de la pantalla.
 - **App del técnico:** instalación por Bluetooth, ajustes del monedero y cobro de prueba.
 - **[Demo pública](https://chidopago.duckdns.org/demo):** réplica de la pantalla del módulo y registro de cada pago en tiempo real.
