@@ -13,3 +13,4 @@ __pycache__/
 *.bak
 firmware/test/host/test_logic
 maqueta/test/host/test_logic
+*.apk

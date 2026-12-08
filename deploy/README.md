@@ -22,6 +22,14 @@ Caddy (HTTPS) · backend · Postgres · Mosquitto (TLS 8883). Es una plantilla: 
 8. **Probar:** `curl https://TU_DOMINIO/health` → `{"ok":true}`; abre `https://TU_DOMINIO/demo`
    (con `DEMO_MODULE_ID=cp-0001`).
 
+## Cuentas de banco de los negocios
+Un negocio solo puede vincular módulos cuando su cuenta está `ACTIVE` en pey (la registra desde la app).
+Los negocios creados antes de este cambio no tienen cuenta. Al de la demo se le asigna la de ChidoPago por el túnel SSH:
+```
+curl -X POST localhost:3000/admin/bank-account -H "Authorization: Bearer $ADMIN_TOKEN" \
+  -H 'content-type: application/json' -d '{"businessNumber":"CP-00000"}'
+```
+
 ## Operación
 - Logs: `docker compose logs -f backend mosquitto`.
 - Respaldo: `./scripts/backup.sh` (ponlo en cron). Copia los respaldos fuera del servidor.

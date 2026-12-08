@@ -4,12 +4,15 @@ pattern read  chidopago/%u/config
 pattern read  chidopago/%u/orden/pagada
 pattern write chidopago/%u/estado
 pattern write chidopago/%u/orden/resultado
+# Todos los módulos leen si el servidor puede cobrar (si no, muestran "solo monedas").
+pattern read  chidopago/servidor/estado
 
 # Backend: manda créditos y config, recibe estado y resultados, publica eventos.
 user backend
 topic write chidopago/+/config
 topic write chidopago/+/orden/pagada
 topic write chidopago/+/eventos
+topic write chidopago/servidor/estado
 topic read  chidopago/+/estado
 topic read  chidopago/+/orden/resultado
 

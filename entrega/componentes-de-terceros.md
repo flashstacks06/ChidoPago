@@ -26,6 +26,7 @@
 | LovyanGFX 1.3.1 (incluye sus fuentes y generador de QR) | BSD-2-Clause y otras, ver su `license.txt` |
 | NimBLE-Arduino | Apache-2.0 |
 | ArduinoJson, PubSubClient | MIT |
+| Fuente Inter (en la pantalla del módulo) | SIL Open Font License 1.1 |
 
 ## App
 | Componente | Licencia |
@@ -41,7 +42,7 @@
 | FFmpeg (con libx264), fuente DejaVu | GPL y licencia de DejaVu; programas externos, no se distribuyen con el proyecto |
 
 ## Hardware
-ESP32-S3 Super Mini, pantalla TFT SPI, optoacopladores PC817, convertidor 12→5 V, NVIDIA Jetson Orin Nano y cámara.
+ESP32-S3 Super Mini, pantalla TFT SPI, optoacopladores 4N25, convertidor 12→5 V, NVIDIA Jetson Orin Nano y cámara.
 
 ## Herramientas de IA
 Se usó Claude Code (Anthropic) como asistente de programación y diseño técnico.

@@ -22,6 +22,8 @@ El pago es dinero real y lo recibe el equipo de ChidoPago. Es una prueba: no se 
 
 ## 4. App del dueño
 
+Descarga la app para Android (arm64): <https://chidopago.duckdns.org/demo/chidopago.apk>. También hay un botón en la página de demo. Al instalarla, Android pedirá permitir apps de fuera de Play Store.
+
 Cuenta de demostración: **[correo]** / **[contraseña]**
 
 Verás las ventas del día, la lista de pagos, el estado del módulo y la personalización de su pantalla.

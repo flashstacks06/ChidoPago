@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>ChidoPago · Cómo funciona</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;background:#fff;color:#10212E;font-family:Inter,system-ui,sans-serif;padding:90px 96px;display:flex;flex-direction:column;justify-content:space-between}
+.brand{font-size:36px;font-weight:800;color:#0277BD}
+h1{font-size:76px;font-weight:800;letter-spacing:-.025em;margin-top:14px}
+.flow{display:flex;align-items:stretch}
+.node{width:228px;height:230px;border:3px solid #D5DEE6;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.node b{font-size:38px;font-weight:800}
+.node span{font-size:24px;font-weight:500;color:#4A5A67;line-height:1.35}
+.node.hi{background:#0277BD;border-color:#0277BD;color:#fff}
+.node.hi span{color:#fff}
+.link{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative}
+.link small{position:absolute;bottom:128px;font-size:21px;font-weight:700;color:#0277BD;white-space:nowrap}
+.link i{width:100%;height:5px;background:#0277BD;position:relative}
+.link i::after{content:"";position:absolute;right:0;top:-9.5px;border-left:18px solid #0277BD;border-top:12px solid transparent;border-bottom:12px solid transparent}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.card{border-top:6px solid #0277BD;background:#F3F8FB;border-radius:0 0 24px 24px;padding:32px 36px}
+.card h2{font-size:32px;font-weight:800}
+.card code{display:block;font:700 26px ui-monospace,Menlo,monospace;margin:18px 0 12px;color:#0277BD}
+.card p{font-size:26px;font-weight:500;color:#4A5A67;line-height:1.45}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">ChidoPago</div>
+  <h1>Del pago CoDi a la máquina</h1>
+</header>
+
+<div class="flow">
+  <div class="node"><b>Cliente</b><span>App de su banco<br>y QR fijo</span></div>
+  <div class="link"><small>CoDi</small><i></i></div>
+  <div class="node hi"><b>pey</b><span>API de CoDi</span></div>
+  <div class="link"><small>webhook</small><i></i></div>
+  <div class="node"><b>Servidor</b><span>En producción<br>con HTTPS</span></div>
+  <div class="link"><small>MQTT + TLS</small><i></i></div>
+  <div class="node"><b>Módulo</b><span>ESP32 con<br>pantalla</span></div>
+  <div class="link"><small>pulsos</small><i></i></div>
+  <div class="node"><b>Máquina</b><span>Crédito como<br>si fueran monedas</span></div>
+</div>
+
+<div class="cards">
+  <div class="card">
+    <h2>Un QR fijo por máquina</h2>
+    <code>POST /codi/qr</code>
+    <p><b>amount: 0</b>, el cliente escribe el monto.<br><b>expiration: 0</b>, no caduca.</p>
+  </div>
+  <div class="card">
+    <h2>Cada pago, verificado</h2>
+    <code>codi.qr.payment_received</code>
+    <p>Firma comprobada.<br><b>codiQrId</b> elige la máquina y<br><b>transactionId</b> evita duplicados.</p>
+  </div>
+  <div class="card">
+    <h2>Si el webhook se pierde</h2>
+    <code>GET /transaction/codi/qr/{id}</code>
+    <p>El servidor consulta a pey<br>y recupera el pago.</p>
+  </div>
+</div>
+</body>
+</html>
