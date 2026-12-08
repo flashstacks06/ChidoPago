@@ -89,6 +89,8 @@ flowchart LR
 
 La firma [Standard Webhooks](https://www.standardwebhooks.com/) se verifica **antes** de hacer cualquier cosa.
 
+Ejemplos de cada petición, webhook y mensaje MQTT: [`docs/mensajes.md`](docs/mensajes.md).
+
 ### Estados de un pago
 
 ```mermaid
