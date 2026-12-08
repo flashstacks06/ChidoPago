@@ -157,6 +157,14 @@ ChidoPago no toca el dinero: pey lo envía a la cuenta ligada al QR.
 
 ## App, demo, maqueta y cámara
 
+<p align="center">
+  <img src="docs/app/inicio.png" width="200" alt="App: ventas del día y estado de los módulos">
+  <img src="docs/app/pagos.png" width="200" alt="App: lista de pagos con folio">
+  <img src="docs/app/modulo.png" width="200" alt="App: detalle de un módulo">
+  <img src="docs/app/resolver.png" width="200" alt="App: pago por resolver">
+  <br><sub>App del dueño: inicio, pagos, módulo y pago por resolver. Capturas generadas desde el código de la app (datos de ejemplo).</sub>
+</p>
+
 - **App del dueño:** ventas del día, pagos con folio, estado de cada módulo, cuenta de banco y personalización de la pantalla.
 - **App del técnico:** instalación por Bluetooth, ajustes del monedero y cobro de prueba.
 - **[Demo pública](https://chidopago.duckdns.org/demo):** réplica de la pantalla del módulo y registro de cada pago en tiempo real.
