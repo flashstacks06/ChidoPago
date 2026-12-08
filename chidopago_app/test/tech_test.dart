@@ -28,7 +28,7 @@ class FakeSession implements TechSession {
   Future<void> sendUnlink() async => unlinkSent++;
   int scans = 0;
   List<WifiNetwork> networks = const [
-    WifiNetwork(ssid: 'A54 de Alan', rssi: -48, secured: true),
+    WifiNetwork(ssid: 'Red de ejemplo', rssi: -48, secured: true),
     WifiNetwork(ssid: 'Purificadora_Lupita', rssi: -70, secured: true),
     WifiNetwork(ssid: 'Invitados', rssi: -85, secured: false),
   ];
@@ -191,7 +191,7 @@ void main() {
 
     // Las redes las escanea el módulo: se elige de la lista y solo se escribe la contraseña.
     expect(link.session.scans, 1);
-    expect(find.text('A54 de Alan'), findsOneWidget);
+    expect(find.text('Red de ejemplo'), findsOneWidget);
     await t.tap(find.text('Purificadora_Lupita'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField), 'clave-segura');
@@ -249,7 +249,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Sí, coincide'));
     await t.pumpAndSettle();
-    await t.tap(find.text('A54 de Alan'));
+    await t.tap(find.text('Red de ejemplo'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField), '12345678');
     await t.tap(find.text('Enviar al módulo'));
