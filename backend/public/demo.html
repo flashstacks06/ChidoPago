@@ -26,6 +26,8 @@ nav a{color:var(--muted);text-decoration:none}nav a:hover{color:#fff}
 .badge{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;border:1px solid var(--line);font-size:13px;font-weight:700;white-space:nowrap}
 .dot{width:8px;height:8px;border-radius:4px;background:var(--live);flex:none;box-shadow:0 0 0 4px rgba(91,208,138,.18)}
 .dot.off{background:#8796A3;box-shadow:none}
+.right{display:flex;align-items:center;gap:10px}.gh{color:#fff;text-decoration:none}.gh:hover{border-color:var(--accent)}
+@media (max-width:480px){header .in{padding:0 14px;gap:8px}.brand{font-size:20px}.right{gap:6px}.right .badge{padding:6px 10px;font-size:12px}}
 #err{display:none;margin:16px auto 0;max-width:1132px;padding:12px 16px;border-radius:12px;background:#3A2A1A;color:#FFD9A8;font-size:14px}
 
 /* ---- portada ---- */
@@ -223,7 +225,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
 <header><div class="in">
   <div class="brand">Chido<span>Pago</span></div>
   <nav aria-label="Secciones"><a href="#proyecto">Cómo funciona</a><a href="#pey">CoDi y pey</a><a href="#tiempos">Tiempos</a><a href="#registro">Registro</a><a href="#demo-video">Video</a><a href="#camara">En vivo</a></nav>
-  <div class="badge"><span class="dot off" id="modDot"></span><span id="modText">Conectando…</span></div>
+  <div class="right"><a class="badge gh" href="https://github.com/flashstacks06/ChidoPago" target="_blank" rel="noopener">GitHub</a><div class="badge"><span class="dot off" id="modDot"></span><span id="modText">Conectando…</span></div></div>
 </div></header>
 <div id="err" role="alert"></div>
 
@@ -412,7 +414,7 @@ Authorization: Bearer ••••••••
     </div>
   </details>
 
-  <footer><span>Hackatón México 2026 · ChidoPago usa CoDi y está integrado con la API de pey. No es un producto oficial de pey ni de Banco de México.</span><span><a href="https://github.com/flashstacks06/ChidoPago" target="_blank" rel="noopener">Código en GitHub</a></span><span id="videoLink"></span></footer>
+  <footer><span>Hackatón México 2026 · ChidoPago usa CoDi y está integrado con la API de pey. No es un producto oficial de pey ni de Banco de México.</span><span>Hecho por <a href="https://github.com/flashstacks06" target="_blank" rel="noopener">Carlos Emmanuel Bernal Estrella</a> · <a href="https://github.com/flashstacks06/ChidoPago" target="_blank" rel="noopener">Código en GitHub</a></span><span id="videoLink"></span></footer>
 </div>
 
 <script src="/socket.io/socket.io.js"></script>

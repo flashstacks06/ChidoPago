@@ -14,7 +14,7 @@ Un módulo ESP32 que agrega el pago con QR sin modificar la máquina.</p>
   <a href="entrega/componentes-de-terceros.md">Componentes de terceros</a>
 </p>
 
-Proyecto para el **Hackatón México 2026** (CoDi + API de pey).
+Proyecto de **[Carlos Emmanuel Bernal Estrella](https://github.com/flashstacks06)** para el **Hackatón México 2026** (CoDi + API de pey).
 
 <p align="center">
   <img src="docs/render-modulo.png" height="420" alt="Render del módulo ChidoPago con el QR en pantalla">
