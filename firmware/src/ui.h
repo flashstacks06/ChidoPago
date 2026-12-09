@@ -25,3 +25,17 @@ class Ui {
   int bootShown_ = -1;
   bool dark_ = false;
 };
+
+#ifdef USE_LVGL
+void lvglBegin();
+void lvglLoop();
+struct ModuleConfig;
+void lvHome(const ModuleConfig& cfg, bool dark);
+void lvPaid(uint32_t pesos, uint32_t folio);
+void lvOffline(const char* name);
+void lvUnlinked();
+void lvTech(const char* code, const char* wifi, bool wifiOk, uint32_t secs);
+void lvTechCountdown(uint32_t secs);
+void lvBoot();
+void lvBootSet(float pos, const char* status);
+#endif

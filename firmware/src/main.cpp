@@ -19,6 +19,32 @@ static Ledger ledger(engine, PULSES_PER_PESO, MAX_PESOS_SANE);
 static Outbox outbox{};  // resultados por avisar; solo se toca desde loop()
 static Net net;
 static Ui ui;
+
+#ifdef USE_LVGL
+// Pruebas de pantalla por serial, sin red (solo en el entorno lvgl): H inicio, D inicio oscuro, Q tamaño del QR (231, 211, 192, 154 px), P pago, O sin internet, U sin vincular, M modo técnico, B encendido, X salir.
+static int demoMode = 0;
+static uint32_t demoPesos = 15;
+static ModuleConfig demoCfg;
+extern bool g_forceDark;
+extern int g_qrTarget;
+static void demoStart(int mode, bool dark) {
+  if (demoCfg.qr[0] == 0) {
+    strcpy(demoCfg.name, "Purificadora Aqua Pura");
+    strcpy(demoCfg.tagline, "Agua purificada · Garrafón");
+    // Texto de prueba del largo de un QR de CoDi (no es un pago real).
+    // Datos pseudoaleatorios de ~490 caracteres: da un QR denso de 77 módulos, como el de un cobro real (no se paga).
+    uint32_t seed = 12345;
+    for (int i = 0; i < 490; i++) {
+      seed = seed * 1664525u + 1013904223u;
+      demoCfg.qr[i] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[(seed >> 16) % 62];
+    }
+    demoCfg.qr[490] = 0;
+  }
+  g_forceDark = dark;
+  demoMode = mode;
+  ui.invalidate();
+}
+#endif
 static Tech tech;
 static ModuleConfig cfg;
 
@@ -406,6 +432,15 @@ void loop() {
   }
   const char* techWifi = "";
   bool techWifiOk = false;
+#ifdef USE_LVGL
+  if (demoMode == 1) ui.home(demoCfg);
+  else if (demoMode == 2) ui.paid(demoPesos, 12345);
+  else if (demoMode == 3) ui.offline("Purificadora Aqua Pura");
+  else if (demoMode == 4) ui.unlinked();
+  else if (demoMode == 5) ui.tech("4f2a91c3", "Conectado", true, 240 - (millis() / 1000) % 240);
+  else if (demoMode == 6) ui.boot(0.7f);
+  else
+#endif
   if (tech.active()) {
     const char* w = net.wifiState();
     const char* link = net.linkState();
@@ -433,8 +468,26 @@ void loop() {
   else if (cfg.qr[0]) ui.home(cfg);
   else ui.boot(0.95f);
 
+#ifdef USE_LVGL
+  lvglLoop();
+#endif
   while (Serial.available()) {
     int c = Serial.read();
+#ifdef USE_LVGL
+    if (c == 'H') demoStart(1, false);
+    else if (c == 'D') demoStart(1, true);
+    else if (c == 'Q') {  // lado del QR: 231 (3 px) -> 211 (2.75) -> 192 (2.5) -> 154 (2), con un QR de 77 módulos
+      g_qrTarget = g_qrTarget == 231 ? 211 : g_qrTarget == 211 ? 192 : g_qrTarget == 192 ? 154 : 231;
+      demoStart(1, g_forceDark);
+    }
+    else if (c == 'P') demoStart(2, false);
+    else if (c == 'O') demoStart(3, false);
+    else if (c == 'U') demoStart(4, false);
+    else if (c == 'M') demoStart(5, false);
+    else if (c == 'B') demoStart(6, false);
+    else if (c == 'X') { demoMode = 0; g_forceDark = false; ui.invalidate(); }
+    else
+#endif
     if (c == 'S') dumpScreen(now, techWifi, techWifiOk);
 #ifndef GENERIC_FIRMWARE
     else if (c == 'E') serialScan();
