@@ -206,6 +206,8 @@ cd backend && npm ci && cp .env.example .env && npm run db:push && npm run dev
 cd firmware && cp src/secrets.example.h src/secrets.h && pio run -t upload
 ```
 
+La interfaz del módulo usa LVGL. Entornos de PlatformIO: `esp32s3` (producción, por defecto), `generic` (firmware de fábrica sin id ni secreto), `demo` (pruebas de pantalla por serial sin red; no es para producción) y `legacy` (la interfaz anterior, solo LovyanGFX, por si hay que volver atrás).
+
 **App:**
 
 ```sh

@@ -393,6 +393,9 @@ void Ui::begin() {
 #endif
   loadFonts();
   tft.fillScreen(TEXT);
+#ifdef USE_LVGL
+  lvglBegin();
+#endif
 }
 
 bool Ui::changed(uint8_t screen, uint32_t key) {
@@ -405,6 +408,26 @@ bool Ui::changed(uint8_t screen, uint32_t key) {
 // Pantalla de encendido: la barra avanza suave hacia `target` (0..1) y nunca retrocede.
 // Devuelve true cuando la barra llegó al 100 %.
 bool Ui::boot(float target) {
+#ifdef USE_LVGL
+  if (small()) {
+    uint32_t t0 = millis();
+    if (cur_ != 1) {
+      cur_ = 1;
+      key_ = 0;
+      bootPos_ = 0;
+      bootT_ = t0;
+      lvBoot();
+    }
+    uint32_t d = t0 - bootT_;
+    if (d < 25) return bootPos_ >= 0.999f;
+    bootT_ = t0;
+    float st = (float)d / BOOT_MIN_MS, gp = target - bootPos_;
+    if (gp > 0) bootPos_ += gp < st ? gp : st;
+    const char* msg = bootPos_ >= 0.999f ? "¡Listo!" : bootPos_ >= 0.75f ? "Cargando configuración…" : bootPos_ >= 0.5f ? "Conectando al servidor…" : bootPos_ >= 0.25f ? "Sincronizando la hora…" : "Conectando a internet…";
+    lvBootSet(bootPos_, msg);
+    return bootPos_ >= 0.999f;
+  }
+#endif
   const bool sm = small();
   const int bw = sm ? 192 : 280, bx = (tft.width() - bw) / 2, by = sm ? 244 : 330, ty = sm ? 262 : 350;
   uint32_t now = millis();
@@ -459,10 +482,24 @@ static bool isDark(const ModuleConfig& cfg) {
   return cfg.darkFrom < cfg.darkTo ? (h >= cfg.darkFrom && h < cfg.darkTo) : (h >= cfg.darkFrom || h < cfg.darkTo);
 }
 
+#ifdef UI_DEMO
+bool g_forceDark = false;  // prueba por serial (main.cpp)
+#endif
 void Ui::home(const ModuleConfig& cfg) {
-  const bool dark = small() && isDark(cfg);  // la pantalla de 3.5" aún no tiene modo oscuro
+#ifdef UI_DEMO
+  const bool dark = small() && (g_forceDark || isDark(cfg));
+#else
+  const bool dark = small() && isDark(cfg);
+#endif
+  (void)0;  // la pantalla de 3.5" aún no tiene modo oscuro
   dark_ = dark;
   if (!changed(2, fnv(cfg.qr, cfg.version) ^ (dark ? 0x5bd1e995u : 0))) return;
+#ifdef USE_LVGL
+  if (small()) {
+    lvHome(cfg, dark);
+    return;
+  }
+#endif
   if (small()) {
     smallHome(cfg, dark);  // pinta su propio fondo: no pasar antes por blanco (se vería un destello al pasar a oscuro)
     return;
@@ -494,6 +531,12 @@ void Ui::home(const ModuleConfig& cfg) {
 void Ui::paid(uint32_t pesos, uint32_t folio) {
   if (!changed(3, pesos * 31u + folio)) return;
   char line[48];
+#ifdef USE_LVGL
+  if (small()) {
+    lvPaid(pesos, folio);
+    return;
+  }
+#endif
   tft.fillScreen(COLOR_OK);
   if (small()) {
     smallPaid(pesos, folio);
@@ -511,6 +554,12 @@ void Ui::paid(uint32_t pesos, uint32_t folio) {
 
 void Ui::offline(const char* name) {
   if (!changed(4, fnv(name))) return;
+#ifdef USE_LVGL
+  if (small()) {
+    lvOffline(name);
+    return;
+  }
+#endif
   tft.fillScreen(SOFT);
   if (small()) {
     smallOffline(name);
@@ -526,6 +575,12 @@ void Ui::offline(const char* name) {
 
 void Ui::unlinked() {
   if (!changed(6, 0)) return;
+#ifdef USE_LVGL
+  if (small()) {
+    lvUnlinked();
+    return;
+  }
+#endif
   tft.fillScreen(SOFT);
   if (small()) {
     smallUnlinked();
@@ -539,10 +594,23 @@ void Ui::tech(const char* code, const char* wifi, bool wifiOk, uint32_t secs) {
   static uint32_t lastSecs = 0xFFFFFFFFu;
   if (!changed(5, fnv(wifi, fnv(code)))) {
     // Misma pantalla: solo se redibuja la cuenta regresiva (cada segundo), sin parpadeo.
-    if (small() && secs != lastSecs) { lastSecs = secs; countdown(secs); }
+    if (small() && secs != lastSecs) {
+      lastSecs = secs;
+#ifdef USE_LVGL
+      lvTechCountdown(secs);
+#else
+      countdown(secs);
+#endif
+    }
     return;
   }
   lastSecs = secs;
+#ifdef USE_LVGL
+  if (small()) {
+    lvTech(code, wifi, wifiOk, secs);
+    return;
+  }
+#endif
   if (small()) {
     smallTech(code, wifi, wifiOk, secs);
     return;
@@ -556,3 +624,45 @@ void Ui::tech(const char* code, const char* wifi, bool wifiOk, uint32_t secs) {
   text(wifi, 380, &lgfx::fonts::lgfxJapanGothic_20, WHITE);
   text("Toca el botón para salir", 440, &lgfx::fonts::lgfxJapanGothic_12, 0x8796A3);
 }
+
+#ifdef USE_LVGL
+// ---------- LVGL: prototipo de medición ----------
+#include <lvgl.h>
+
+alignas(64) static uint8_t lvBuf[240 * 32 * 2];  // buffer parcial: 32 renglones (15 KB)
+
+static void lvFlush(lv_display_t* d, const lv_area_t* a, uint8_t* px) {
+  uint32_t w = a->x2 - a->x1 + 1, h = a->y2 - a->y1 + 1;
+  tft.startWrite();
+  tft.setAddrWindow(a->x1, a->y1, w, h);
+  tft.writePixels((const lgfx::rgb565_t*)px, w * h);  // RGB565 de LVGL (little-endian); LovyanGFX lo convierte al orden del panel
+  tft.endWrite();
+  lv_display_flush_ready(d);
+}
+
+void lvglBegin() {
+  lv_init();
+  lv_tick_set_cb([]() -> uint32_t { return millis(); });
+  lv_display_t* d = lv_display_create(240, 320);
+  lv_display_set_flush_cb(d, lvFlush);
+  lv_display_set_buffers(d, lvBuf, nullptr, sizeof lvBuf, LV_DISPLAY_RENDER_MODE_PARTIAL);
+}
+
+// LVGL solo dibuja cuando una de sus pantallas está activa (lvHome/lvPaid); si no, su pantalla vacía taparía las de LovyanGFX.
+bool g_lvActive = false;
+
+void lvglLoop() {
+  if (!g_lvActive) return;
+#ifdef UI_DEMO
+  static uint32_t last;
+  uint32_t t = millis();
+  lv_timer_handler();
+  if (millis() - t > 200 || millis() - last > 5000) {
+    last = millis();
+    Serial.printf("lvgl: handler %lu ms, heap libre %u, mayor bloque %u\n", (unsigned long)(millis() - t), ESP.getFreeHeap(), (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
+  }
+#else
+  lv_timer_handler();
+#endif
+}
+#endif
