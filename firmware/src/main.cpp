@@ -20,8 +20,8 @@ static Outbox outbox{};  // resultados por avisar; solo se toca desde loop()
 static Net net;
 static Ui ui;
 
-#ifdef USE_LVGL
-// Pruebas de pantalla por serial, sin red (solo en el entorno lvgl): H inicio, D inicio oscuro, Q tamaño del QR (231, 211, 192, 154 px), P pago, O sin internet, U sin vincular, M modo técnico, B encendido, X salir.
+#ifdef UI_DEMO
+// Pruebas de pantalla por serial, sin red (solo en el entorno demo): H inicio, D inicio oscuro, Q tamaño del QR (231, 211, 192, 154 px), P pago, O sin internet, U sin vincular, M modo técnico, B encendido, X salir.
 static int demoMode = 0;
 static uint32_t demoPesos = 15;
 static ModuleConfig demoCfg;
@@ -432,7 +432,7 @@ void loop() {
   }
   const char* techWifi = "";
   bool techWifiOk = false;
-#ifdef USE_LVGL
+#ifdef UI_DEMO
   if (demoMode == 1) ui.home(demoCfg);
   else if (demoMode == 2) ui.paid(demoPesos, 12345);
   else if (demoMode == 3) ui.offline("Purificadora Aqua Pura");
@@ -473,7 +473,7 @@ void loop() {
 #endif
   while (Serial.available()) {
     int c = Serial.read();
-#ifdef USE_LVGL
+#ifdef UI_DEMO
     if (c == 'H') demoStart(1, false);
     else if (c == 'D') demoStart(1, true);
     else if (c == 'Q') {  // lado del QR: 231 (3 px) -> 211 (2.75) -> 192 (2.5) -> 154 (2), con un QR de 77 módulos

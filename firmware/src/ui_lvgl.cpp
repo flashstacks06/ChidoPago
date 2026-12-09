@@ -178,7 +178,9 @@ static int qrCanvas(lv_obj_t* parent, const char* data, int maxPx, int cx, int t
       }
     if (!q) return 0;  // ni a 2 px por módulo cabe: demasiado denso para escanearse
     int side = qr.size * q / 4;
+#ifdef UI_DEMO
     Serial.printf("qr: %d modulos, %.2f px por modulo, lado %d px\n", qr.size, q / 4.0f, side);
+#endif
     // Escala de grises de 8 bits (negro 0, blanco 255): se pinta directo. El de 1 bit obliga a LVGL a convertirlo a 32 bits
     // antes de dibujarlo, y en el módulo salía a puntos sueltos.
     lv_obj_t* c = canvasOf(parent, side, side, LV_COLOR_FORMAT_L8, cx - side / 2, top);

@@ -482,11 +482,11 @@ static bool isDark(const ModuleConfig& cfg) {
   return cfg.darkFrom < cfg.darkTo ? (h >= cfg.darkFrom && h < cfg.darkTo) : (h >= cfg.darkFrom || h < cfg.darkTo);
 }
 
-#ifdef USE_LVGL
+#ifdef UI_DEMO
 bool g_forceDark = false;  // prueba por serial (main.cpp)
 #endif
 void Ui::home(const ModuleConfig& cfg) {
-#ifdef USE_LVGL
+#ifdef UI_DEMO
   const bool dark = small() && (g_forceDark || isDark(cfg));
 #else
   const bool dark = small() && isDark(cfg);
@@ -641,14 +641,11 @@ static void lvFlush(lv_display_t* d, const lv_area_t* a, uint8_t* px) {
 }
 
 void lvglBegin() {
-  Serial.println("lvgl: init");
   lv_init();
-  Serial.println("lvgl: init ok");
   lv_tick_set_cb([]() -> uint32_t { return millis(); });
   lv_display_t* d = lv_display_create(240, 320);
   lv_display_set_flush_cb(d, lvFlush);
   lv_display_set_buffers(d, lvBuf, nullptr, sizeof lvBuf, LV_DISPLAY_RENDER_MODE_PARTIAL);
-  Serial.println("lvgl: listo");
 }
 
 // LVGL solo dibuja cuando una de sus pantallas está activa (lvHome/lvPaid); si no, su pantalla vacía taparía las de LovyanGFX.
@@ -656,6 +653,7 @@ bool g_lvActive = false;
 
 void lvglLoop() {
   if (!g_lvActive) return;
+#ifdef UI_DEMO
   static uint32_t last;
   uint32_t t = millis();
   lv_timer_handler();
@@ -663,5 +661,8 @@ void lvglLoop() {
     last = millis();
     Serial.printf("lvgl: handler %lu ms, heap libre %u, mayor bloque %u\n", (unsigned long)(millis() - t), ESP.getFreeHeap(), (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
   }
+#else
+  lv_timer_handler();
+#endif
 }
 #endif
