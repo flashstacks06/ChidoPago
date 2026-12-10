@@ -6,14 +6,15 @@
 
 #define FW_VERSION "1.0.0"
 
-// ---- Monedero (PENDIENTE: depende de las fotos de la máquina) ----
-// Todo esto es un supuesto hasta medir el monedero real: voltaje, NA/NC,
-// pulsos por moneda y ancho de pulso.
+// ---- Monedero: SR-1213 (unimoneda, 12 V) ----
+// Moneda de muestra de $1 → 1 pulso por peso. Selector del monedero en N.O. (el módulo en NA, en
+// paralelo con el cable blanco) y velocidad en "medium". Los 50 ms son un supuesto para "medium":
+// medir con osciloscopio o analizador y, si no coincide, ajustarlo desde la app del técnico.
 #ifndef PULSES_PER_PESO
-#define PULSES_PER_PESO 1      // pulsos que la máquina cuenta por $1
+#define PULSES_PER_PESO 1      // pulsos que la máquina cuenta por $1 (moneda de muestra de $1)
 #endif
 #ifndef PULSE_ON_MS
-#define PULSE_ON_MS 50         // ancho del pulso
+#define PULSE_ON_MS 50         // ancho del pulso (SR-1213 en "medium")
 #endif
 #ifndef PULSE_OFF_MS
 #define PULSE_OFF_MS 50        // separación entre pulsos
