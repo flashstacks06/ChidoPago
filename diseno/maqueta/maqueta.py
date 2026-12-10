@@ -319,26 +319,37 @@ def fusion():
             tb.booleanOperation(cuerpo, p, DIF)
         return cuerpo
 
-    base = None
-    for lib in app.materialLibraries:
-        for a in lib.appearances:
-            if adsk.core.ColorProperty.cast(a.appearanceProperties.itemById('opaque_albedo')):
-                base = a
-                break
-        if base:
-            break
+    def buscar(propiedad):
+        for lib in app.materialLibraries:
+            for a in lib.appearances:
+                if adsk.core.ColorProperty.cast(a.appearanceProperties.itemById(propiedad)):
+                    return a
+
+    base, metal = buscar('opaque_albedo'), buscar('metal_f0')
     colores = {}
+
+    def ajustar(ap, prop, valor):
+        p = ap.appearanceProperties.itemById(prop)
+        if p:
+            p.value = valor
 
     def color(rgb):
         if rgb not in colores:
-            ap = design.appearances.addByCopy(base, 'm_%d_%d_%d' % rgb)
-            adsk.core.ColorProperty.cast(ap.appearanceProperties.itemById('opaque_albedo')).value = \
-                adsk.core.Color.create(rgb[0], rgb[1], rgb[2], 255)
+            es_metal = rgb == CROMO and metal is not None
+            ap = design.appearances.addByCopy(metal if es_metal else base, 'm_%d_%d_%d' % rgb)
+            ajustar(ap, 'metal_f0' if es_metal else 'opaque_albedo', adsk.core.Color.create(rgb[0], rgb[1], rgb[2], 255))
+            if es_metal:
+                ajustar(ap, 'surface_roughness', 0.3)
+            else:
+                # la apariencia base es translúcida (deja pasar luz naranja): eso daba el halo en las fotos
+                ajustar(ap, 'opaque_translucency', False)
+                ajustar(ap, 'opaque_f0', 0.02)
+                ajustar(ap, 'surface_roughness', 0.7)
             colores[rgb] = ap
         return colores[rgb]
 
     MDF, BLANCO, AZUL, OSCURO = (196, 160, 118), (240, 242, 244), (2, 119, 189), (22, 28, 34)
-    GRIS, AMARILLO, VERDE = (165, 172, 178), (240, 196, 20), (27, 127, 59)
+    GRIS, AMARILLO, VERDE, CROMO = (165, 172, 178), (240, 196, 20), (27, 127, 59), (200, 204, 208)
 
     def componente(nombre):
         o = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
@@ -435,7 +446,6 @@ def fusion():
     # devolución abajo; cuerpo de MON_FONDO hacia atrás
     cx, cy = MONEDERO_X, FILA_Y
     fw, fh = MON_FRENTE[0] / 2, MON_FRENTE[1] / 2
-    CROMO = (200, 204, 208)
     agregar(oc_ref, box(cx - fw, cy - fh, -4, cx + fw, cy + fh, 0), 'monedero frente', CROMO)
     entrada = cyl((cx, cy + 36, -12), (cx, cy + 36, -4), 16.0)
     quitar(entrada, box(cx - 1.5, cy + 24, -13, cx + 1.5, cy + 48, -10))
@@ -474,6 +484,38 @@ def fusion():
         entrada.transform = giro
         comp.decals.add(entrada)
 
+    # La fachada va como textura del material y no como calcomanía: Fusion dibuja las calcomanías con brillo y
+    # en la foto salía una raya blanca sobre el título y reflejos en las esquinas.
+    def textura(cuerpo, archivo, x0, y_arriba, ancho, alto):
+        ruta = os.path.join(CARPETA, 'arte', 'fotos', archivo)
+        if not os.path.exists(ruta):
+            return
+        fuente = None
+        for lib in app.materialLibraries:
+            for a in lib.appearances:
+                c = adsk.core.ColorProperty.cast(a.appearanceProperties.itemById('opaque_albedo'))
+                if c and c.connectedTexture and c.connectedTexture.textureType == 1:   # imagen
+                    fuente = a
+                    break
+            if fuente:
+                break
+        ap = design.appearances.addByCopy(fuente, 'imagen ' + archivo)
+        ajustar(ap, 'opaque_f0', 0.02)
+        ajustar(ap, 'surface_roughness', 0.8)
+        tex = adsk.core.ColorProperty.cast(ap.appearanceProperties.itemById('opaque_albedo')).connectedTexture
+        tex.changeTextureImage(ruta)
+        caja = cuerpo.boundingBox                      # la imagen arranca en el centro de la cara (en cm)
+        cx = (caja.minPoint.x + caja.maxPoint.x) * 5
+        cy = (caja.minPoint.y + caja.maxPoint.y) * 5
+        pulgadas = 25.4                                # Fusion mide la textura en pulgadas
+        # sin repetir, Fusion deja la cara negra; con repetir, un solo mosaico cubre la cara exacta
+        for clave, valor in (('texture_URepeat', True), ('texture_VRepeat', True), ('texture_ScaleLock', False),
+                             ('texture_RealWorldScaleX', ancho / pulgadas), ('texture_RealWorldScaleY', alto / pulgadas),
+                             ('texture_RealWorldOffsetX', (x0 - cx) / pulgadas),
+                             ('texture_RealWorldOffsetY', (y_arriba - cy) / pulgadas)):
+            tex.properties.itemById(clave).value = valor
+        cuerpo.appearance = ap
+
     def cuerpo_de(oc, nombre):
         return oc.component.bRepBodies.itemByName(nombre)
 
@@ -502,7 +544,7 @@ def fusion():
     agregar(oc_foto, box(PANTALLA_X - VENTANA[0] / 2, PANTALLA_Y - VENTANA[1] / 2, -1.2,
                          PANTALLA_X + VENTANA[0] / 2, PANTALLA_Y + VENTANA[1] / 2, -1.0), 'imagen pantalla', OSCURO)
     agregar(oc_foto, cyl((LED[0], LED[1], -2.5), (LED[0], LED[1], -0.5), 3.0), 'led', (53, 196, 106))
-    calcomania(oc_foto, cuerpo_de(oc_foto, 'adhesivo'), -0.7, 'fachada.png', 0, (H + T) / 2, W, H - T)
+    textura(cuerpo_de(oc_foto, 'adhesivo'), 'fachada.png', -W / 2, H, W, H - T)
     calcomania(oc_foto, cuerpo_de(oc_foto, 'imagen pantalla'), -1.2, 'pantalla.png', PANTALLA_X, PANTALLA_Y,
                VENTANA[0], VENTANA[1])
 
