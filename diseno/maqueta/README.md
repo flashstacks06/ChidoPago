@@ -12,19 +12,21 @@ Todo sale de `maqueta.py` (cambia las medidas arriba y vuelve a ejecutar).
 
 **Prueba el hueco del monedero:** imprime `plantilla_monedero.pdf` al 100 %, recórtala en cartón y monta ahí el frente y el cuerpo. Si no entra, cambia `MON_HUECO`.
 
-## Monedero ICT UCAES
-Se atornilla el frente a la fachada y el cuerpo se engancha por detrás con sus clips. Debe quedar vertical (máximo 3°).
+## Monedero SR-1213
+Unimoneda de 12 V con moneda de muestra de **$1** (va en el compartimento "REPLACE COIN"): 1 pulso por peso.
+Se atornilla el frente a la fachada desde atrás. Del plano del vendedor: frente **64 × 130** y **143** de fondo total.
+Los tornillos (50 × 116 entre centros, 4 agujeros en las esquinas) y el cuerpo (38 × 120) están **estimados de la
+foto**: mídelos y corrige `MON_TORNILLOS`, `MON_CUERPO` y `MON_HUECO` antes de cortar.
 
-| Cable (arnés WEL-RMS03) | Conexión |
+| Cable | Conexión |
 |---|---|
 | Rojo | +12 V |
-| **Naranja** | GND (unido al GND del ESP32) |
-| Azul (crédito) | GPIO4, con 10 kΩ a 3V3. Directo, sin 4N25: es salida de drenador abierto |
-| Verde (inhibir) | sin conectar; si el LED del monedero queda naranja, a GND |
-| Amarillo (contador) | sin conectar |
+| Negro | GND (unido al GND del ESP32) |
+| Blanco (pulsos) | GPIO4, con 10 kΩ a 3V3 |
 
-Antes de unir el azul al ESP32, enciende el monedero y mide azul contra GND: debe marcar cerca de 0 V. Si marca 5 o 12 V, no lo conectes.
-Interruptor 8 en *Normal Open*. Los pulsos por moneda se leen en la etiqueta lateral.
+Antes de unir el blanco al ESP32, enciende el monedero y mide blanco contra GND: si marca 5 o 12 V, no lo conectes
+directo (necesita un divisor o un opto).
+Selector en **N.O.** (en N.C. da pulsos sin parar) y velocidad en **medium**.
 
 ## Archivos
 - Corte: `laser/hoja1.dxf` y `hoja2.dxf`, unidades en mm, todas las líneas son de corte.

@@ -13,10 +13,10 @@
 <g fill="none" stroke="#B9C6D0" stroke-width="0.3">
 <circle cx="107" cy="165" r="14"/>
 <circle cx="149" cy="165" r="14"/>
-<circle cx="22" cy="181.5" r="2.1"/>
-<circle cx="22" cy="78.5" r="2.1"/>
-<circle cx="74" cy="181.5" r="2.1"/>
-<circle cx="74" cy="78.5" r="2.1"/>
+<circle cx="23" cy="188" r="2.1"/>
+<circle cx="23" cy="72" r="2.1"/>
+<circle cx="73" cy="188" r="2.1"/>
+<circle cx="73" cy="72" r="2.1"/>
 <circle cx="188" cy="182" r="1.75"/>
 <circle cx="188" cy="85" r="1.75"/>
 <circle cx="232" cy="182" r="1.75"/>
@@ -25,5 +25,5 @@
 <circle cx="130" cy="208" r="2.6"/>
 <rect x="108.5" y="74.6" width="39" height="50.8"/>
 <rect x="122.9" y="222.9" width="14.2" height="14.2"/>
-<path d="M18 174 L18 86 L26 86 L26 76 L70 76 L70 86 L78 86 L78 174 L70 174 L70 184 L26 184 L26 174 Z"/>
+<path d="M19 182 L19 78 L28 78 L28 68 L68 68 L68 78 L77 78 L77 182 L68 182 L68 192 L28 192 L28 182 Z"/>
 </g></svg>

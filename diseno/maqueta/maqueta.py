@@ -22,11 +22,16 @@ BOTON_LADO = (55.0, 100.0)    # (z, y) en el soporte derecho: moneda simulada
 FILA_Y = 250.0                # centro del monedero y del módulo
 MONEDERO_X, PANTALLA_X, MODULO_X = -82.0, -2.0, 80.0
 PANTALLA_Y = 280.0            # centro del área visible
-# Monedero ICT UCAES (guía de instalación UCA): frente 64 x 124, tornillos a 52 x 103, 124 de fondo.
-MON_FRENTE = (64.0, 124.0)
-MON_TORNILLOS = [(sx * 26.0, sy * 51.5) for sx in (-1, 1) for sy in (-1, 1)]
-# El hueco no viene en la guía: forma de cruz holgada que el frente tapa. PRUÉBALA con plantilla_monedero.pdf.
-MON_HUECO = [(44.0, 108.0), (60.0, 88.0)]
+# Monedero SR-1213 (unimoneda, 12 V). Del plano del vendedor: frente 64 x 130 y 143 de fondo total (incluye
+# la copa de devolución, que sale ~20 al frente). Tornillos (4 agujeros cuadrados en las esquinas) y cuerpo
+# estimados de la foto: MÍDELOS antes de cortar.
+MON_FRENTE = (64.0, 130.0)
+MON_FONDO = 120.0              # cuerpo detrás de la fachada: 143 - placa - copa
+MON_CUERPO = (38.0, 120.0)     # parte que pasa por el hueco (ancho x alto), estimada
+MON_TORNILLOS = [(sx * 25.0, sy * 58.0) for sx in (-1, 1) for sy in (-1, 1)]
+# Cruz: brazo alto para el cuerpo y brazo ancho entre las filas de tornillos. El frente la tapa.
+# PRUÉBALA con plantilla_monedero.pdf.
+MON_HUECO = [(40.0, 124.0), (58.0, 104.0)]   # deja ~3 mm de MDF junto a cada tornillo
 CANO_Y, LED = 150.0, (0.0, 172.0)
 
 # Pantalla 2.4" ST7789V
@@ -269,8 +274,9 @@ def escribir_plantilla():
     interior = min(hueco, key=lambda l: max(u for u, _ in l) - min(u for u, _ in l))
     o.append('<path d="M%s Z"/>' % ' L'.join('%g %g' % (u, -v) for u, v in interior))
     o += ['<circle cx="%g" cy="%g" r="2.1"/>' % (x, -y) for x, y in MON_TORNILLOS]
-    o.append('<rect x="-32" y="-62" width="64" height="124" rx="4" stroke-dasharray="2 2"/></g>')
-    o.append('<text y="-67">ARRIBA · imprime al 100 %: la línea punteada mide 64 x 124</text>')
+    fw, fh = MON_FRENTE
+    o.append('<rect x="%g" y="%g" width="%g" height="%g" rx="4" stroke-dasharray="2 2"/></g>' % (-fw / 2, -fh / 2, fw, fh))
+    o.append('<text y="-69">ARRIBA · imprime al 100 %%: la línea punteada mide %g x %g</text>' % (fw, fh))
     o.append('<text y="0">cortar este hueco</text></svg>')
     with open(os.path.join(CARPETA, 'plantilla_monedero.svg'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(o))
@@ -425,19 +431,23 @@ def fusion():
     agregar(oc_ref, box(PANTALLA_X - 22.2, py - 30.75, F, PANTALLA_X + 22.2, py + 30.75, z_pcb), 'cristal', OSCURO)
     mx, my = MODULO_X, FILA_Y
     mod = agregar(oc_ref, box(mx - MOD_W / 2, my - MOD_H / 2, -MOD_D, mx + MOD_W / 2, my + MOD_H / 2, 0), 'modulo ChidoPago', BLANCO)
-    # monedero con las medidas de la guía UCA: frente 64 x 124, cuerpo 105.6 x 124.1 de fondo,
-    # labio de devolución a 23.4 al frente y caja lateral que sobresale 8.4 del frente (atrás)
+    # monedero SR-1213: frente cromado, entrada redonda de la moneda arriba, palanca de rechazo y copa de
+    # devolución abajo; cuerpo de MON_FONDO hacia atrás
     cx, cy = MONEDERO_X, FILA_Y
-    agregar(oc_ref, box(cx - 32, cy - 62, -6, cx + 32, cy + 62, 0), 'monedero frente', OSCURO)
-    agregar(oc_ref, box(cx - 8, cy + 10, -7, cx + 8, cy + 52, -6), 'placa de la ranura', BLANCO)
-    agregar(oc_ref, box(cx - 1.5, cy + 14, -7.5, cx + 1.5, cy + 48, -7), 'ranura', OSCURO)
-    agregar(oc_ref, box(cx - 19, cy - 12, -17, cx + 19, cy + 10, -6), 'boton de devolucion', (93, 114, 132))
-    agregar(oc_ref, box(cx - 6, cy - 54, -7, cx + 6, cy - 16, -6), 'canal de devolucion', (8, 10, 12))
-    agregar(oc_ref, box(cx - 11, cy - 56, -23.4, cx + 11, cy - 52, -6), 'labio de devolucion', OSCURO)
+    fw, fh = MON_FRENTE[0] / 2, MON_FRENTE[1] / 2
+    CROMO = (200, 204, 208)
+    agregar(oc_ref, box(cx - fw, cy - fh, -4, cx + fw, cy + fh, 0), 'monedero frente', CROMO)
+    entrada = cyl((cx, cy + 36, -12), (cx, cy + 36, -4), 16.0)
+    quitar(entrada, box(cx - 1.5, cy + 24, -13, cx + 1.5, cy + 48, -10))
+    agregar(oc_ref, entrada, 'entrada de moneda', CROMO)
+    agregar(oc_ref, box(cx - 20, cy + 4, -4.5, cx + 20, cy + 14, -4), 'etiqueta', (40, 80, 170))
+    agregar(oc_ref, box(cx - 4, cy - 30, -10, cx + 4, cy + 2, -4), 'palanca de rechazo', CROMO)
+    agregar(oc_ref, box(cx - 5, cy - 48, -4.5, cx + 5, cy - 22, -4), 'canal de devolucion', (8, 10, 12))
+    agregar(oc_ref, box(cx - 11, cy - 62, -20, cx + 11, cy - 48, -4), 'copa de devolucion', CROMO)
     for i, (x, y) in enumerate(MON_TORNILLOS):
-        agregar(oc_ref, cyl((cx + x, cy + y, -8), (cx + x, cy + y, -6), 3.8), 'tornillo %d' % (i + 1), GRIS)
-    agregar(oc_ref, unir([box(cx - 21, cy - 52.8, 0, cx + 21, cy + 52.8, 124.1),
-                          box(cx + 20, cy - 52.8, 88, cx + 40.4, cy - 18, 118)]), 'monedero cuerpo', (92, 104, 118))
+        agregar(oc_ref, cyl((cx + x, cy + y, -6), (cx + x, cy + y, -4), 3.8), 'tornillo %d' % (i + 1), GRIS)
+    bw, bh = MON_CUERPO[0] / 2, MON_CUERPO[1] / 2
+    agregar(oc_ref, box(cx - bw, cy - bh, 0, cx + bw, cy + bh, MON_FONDO), 'monedero cuerpo', (92, 104, 118))
     for i, (x, y) in enumerate(BOTONES):
         agregar(oc_ref, unir([cyl((x, y, -4), (x, y, 0), 16.5), cyl((x, y, -10), (x, y, -4), 12.0)]),
                 'boton %d' % (i + 1), AMARILLO)
