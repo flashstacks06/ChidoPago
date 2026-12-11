@@ -7,6 +7,7 @@ import { config } from "../config.js";
 import { displayBody } from "../display.js";
 import { moduleDto, publicPaymentDto } from "../dto.js";
 import { createModuleSchema, createModuleWithQr } from "../modules.js";
+import { techAppointments } from "../appointments.js";
 import { moduleConfigMsg, publishConfig } from "../mqtt.js";
 import { deliverCredit, prisma } from "../payments.js";
 import { createEnrollment, retireModule } from "../provision.js";
@@ -61,6 +62,8 @@ export const techRoutes: FastifyPluginAsync = async (app) => {
 
   // Vincular un módulo de fábrica a un negocio: devuelve el pase que la app le escribe al módulo por BLE.
   const claimBody = z.object({ deviceUid: z.string().regex(/^[0-9a-f]{12}$/), businessNumber: z.string().regex(/^CP-\d{5}$/) });
+  await app.register(techAppointments);
+
   app.post("/modules/claim", { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } }, async (req, reply) => {
     const b = claimBody.parse(req.body);
     const r = await createEnrollment(req.user.sub, b.deviceUid, b.businessNumber, req.log);

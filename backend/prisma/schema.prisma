@@ -16,6 +16,13 @@ enum PaymentStatus {
   ENTREGADA_MANUAL
 }
 
+enum AppointmentStatus {
+  ASIGNADA   // pedida y asignada a un técnico; él tiene 20 min para aceptar
+  ACEPTADA   // el técnico la aceptó: va en camino
+  RESUELTA   // el dueño confirmó que se arregló
+  CANCELADA
+}
+
 enum Role {
   OWNER
   TECH
@@ -38,6 +45,9 @@ model User {
   bankError      String?
   bankCheckedAt  DateTime?
   modules        Module[]
+  phone          String?
+  appointmentsAsked  Appointment[] @relation("AppointmentOwner")
+  appointmentsTech   Appointment[] @relation("AppointmentTech")
 }
 
 model Module {
@@ -71,6 +81,7 @@ model Module {
   active     Boolean   @default(true)
   createdAt  DateTime  @default(now())
   payments   Payment[]
+  appointments Appointment[]
 
   @@index([ownerId])
 }
@@ -108,4 +119,29 @@ model Enrollment {
   createdAt DateTime  @default(now())
 
   @@index([deviceUid])
+}
+
+/// Visita técnica que pide el dueño por un problema de su módulo.
+model Appointment {
+  id          String            @id @default(cuid())
+  moduleId    String
+  module      Module            @relation(fields: [moduleId], references: [id])
+  ownerId     String
+  owner       User              @relation("AppointmentOwner", fields: [ownerId], references: [id])
+  techId      String?
+  tech        User?             @relation("AppointmentTech", fields: [techId], references: [id])
+  problem     String            // pago_sin_agua | pantalla | internet | otro
+  details     String?
+  windowStart DateTime
+  windowEnd   DateTime
+  status      AppointmentStatus @default(ASIGNADA)
+  createdAt   DateTime          @default(now())
+  assignedAt  DateTime?
+  acceptedAt  DateTime?
+  resolvedAt  DateTime?
+  // Límite para que el técnico acepte (20 min); pasado ese tiempo queda sin aceptar para el administrador.
+  acceptBy    DateTime?
+
+  @@index([ownerId, createdAt])
+  @@index([techId, status])
 }

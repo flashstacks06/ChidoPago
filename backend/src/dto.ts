@@ -10,6 +10,21 @@ export function startOfTodayCdmx(now = new Date()): Date {
   return new Date(local.getTime() + CDMX_OFFSET_MS);
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Lo cobrado ayer y el mejor día de los 30 anteriores a hoy (días de CDMX); la app los usa para llenar el garrafón. */
+export function dayReferences(rows: { datePaid: Date; amount: unknown }[], now = new Date()): { yesterday: number; best30: number } {
+  const today = startOfTodayCdmx(now).getTime();
+  const byDay = new Map<number, number>();
+  for (const r of rows) {
+    const t = r.datePaid.getTime();
+    if (t >= today || t < today - 30 * DAY_MS) continue;
+    const day = Math.floor((today - t - 1) / DAY_MS); // 0 = ayer
+    byDay.set(day, (byDay.get(day) ?? 0) + Number(r.amount));
+  }
+  return { yesterday: byDay.get(0) ?? 0, best30: Math.max(0, ...byDay.values()) };
+}
+
 export function hourCdmx(d: Date): number {
   return new Date(d.getTime() - CDMX_OFFSET_MS).getUTCHours();
 }

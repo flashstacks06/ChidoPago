@@ -4,7 +4,8 @@ import { displayBody } from "../display.js";
 import { moduleConfigMsg, publishConfig } from "../mqtt.js";
 import type { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
-import { hourCdmx, moduleDto, paymentDto, startOfTodayCdmx } from "../dto.js";
+import { dayReferences, hourCdmx, moduleDto, paymentDto, startOfTodayCdmx } from "../dto.js";
+import { ownerAppointments } from "../appointments.js";
 import { prisma } from "../payments.js";
 import { emitToOwner } from "../realtime.js";
 
@@ -28,6 +29,8 @@ export const meRoutes: FastifyPluginAsync = async (app) => {
       return reply.code(401).send({ error: "no autorizado" });
     }
   });
+
+  await app.register(ownerAppointments);
 
   // Quién es: la app decide con el rol qué pantallas muestra (dueño o técnico).
   app.get("/profile", async (req) => {
@@ -56,15 +59,21 @@ export const meRoutes: FastifyPluginAsync = async (app) => {
   app.get("/today", async (req) => {
     const uid = req.user.sub;
     const user = await prisma.user.findUniqueOrThrow({ where: { id: uid } });
-    const [agg, toResolve] = await Promise.all([
+    const start = startOfTodayCdmx();
+    const [agg, toResolve, past] = await Promise.all([
       prisma.payment.aggregate({
         where: { module: { ownerId: uid }, isTest: false, datePaid: { gte: startOfTodayCdmx() }, status: { not: "REEMBOLSADA" } },
         _sum: { amount: true },
         _count: true,
       }),
       prisma.payment.count({ where: { module: { ownerId: uid }, status: "POR_RESOLVER" } }),
+      prisma.payment.findMany({
+        where: { module: { ownerId: uid }, isTest: false, status: { not: "REEMBOLSADA" }, datePaid: { gte: new Date(start.getTime() - 30 * 24 * 60 * 60 * 1000), lt: start } },
+        select: { datePaid: true, amount: true },
+      }),
     ]);
     const total = Number(agg._sum.amount ?? 0);
+    const { yesterday, best30 } = dayReferences(past);
     return {
       business: user.businessName,
       businessNumber: user.businessNumber,
@@ -74,6 +83,8 @@ export const meRoutes: FastifyPluginAsync = async (app) => {
       count: agg._count,
       average: agg._count ? Math.round((total / agg._count) * 100) / 100 : 0,
       toResolve,
+      yesterday,
+      best30,
     };
   });
 
