@@ -99,21 +99,31 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
       onRefresh: _reload,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
         children: [
-          const Text('Pagos', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 14),
+          const PageTitle('Pagos'),
+          // Los filtros llegan hasta el borde de la pantalla al desplazarse.
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
             child: Row(children: [
               _chip('Todos', _module == null && !_onlyPending, () => _select()),
-              _chip('Por resolver · $_toResolve', _onlyPending, () => _select(pending: true)),
-              for (final m in _mods) _chip(m.name, _module == m.id && !_onlyPending, () => _select(module: m.id)),
+              _chip('Por resolver · $_toResolve', _onlyPending, () => _select(pending: true), warn: _toResolve > 0),
+              for (final m in _mods) _chip(m.title, _module == m.id && !_onlyPending, () => _select(module: m.id)),
             ]),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 18),
           if (_items.isEmpty)
-            Padding(padding: EdgeInsets.all(32), child: Center(child: Text('Sin pagos', style: TextStyle(color: C.text2))))
+            Box(
+              padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 24),
+              child: Column(children: [
+                Icon(_onlyPending ? Icons.task_alt_rounded : Icons.receipt_long_outlined, size: 36, color: _onlyPending ? C.ok : C.gray),
+                const SizedBox(height: 10),
+                Text(_onlyPending ? 'Todo resuelto' : 'Sin pagos', style: Txt.section),
+                const SizedBox(height: 4),
+                Text(_onlyPending ? 'No hay pagos pendientes de revisar.' : 'Aquí verás cada pago CoDi en cuanto llegue.', textAlign: TextAlign.center, style: Txt.body2),
+              ]),
+            )
           else
             ..._groups(),
           if (_next != null)
@@ -137,10 +147,14 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
         j++;
       }
       final group = _items.sublist(i, j);
+      final sum = group.fold<double>(0, (a, p) => a + p.amount);
       out
         ..add(Padding(
-          padding: const EdgeInsets.only(top: 6, bottom: 8),
-          child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: C.text2, letterSpacing: 0.5)),
+          padding: EdgeInsets.only(top: out.isEmpty ? 0 : 14, bottom: 8, left: 4, right: 4),
+          child: Row(children: [
+            Expanded(child: Text(label, style: Txt.eyebrow)),
+            Text('${group.length} ${group.length == 1 ? 'pago' : 'pagos'} · ${money(sum)}', style: Txt.eyebrow.copyWith(letterSpacing: 0.2, fontFeatures: tabular)),
+          ]),
         ))
         ..add(Box(
           padding: EdgeInsets.zero,
@@ -151,16 +165,28 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
     return out;
   }
 
-  Widget _chip(String label, bool on, VoidCallback onTap) => Padding(
+  Widget _chip(String label, bool on, VoidCallback onTap, {bool warn = false}) => Padding(
         padding: const EdgeInsets.only(right: 8),
-        child: GestureDetector(
-          onTap: onTap,
-          child: Container(
-            height: 36,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: on ? C.text : C.surface, borderRadius: BorderRadius.circular(18), border: on ? null : Border.all(color: C.border2)),
-            child: Text(label, style: TextStyle(fontSize: 13, fontWeight: on ? FontWeight.w700 : FontWeight.w600, color: on ? C.bg : C.text)),
+        child: Semantics(
+          button: true,
+          selected: on,
+          child: GestureDetector(
+            onTap: onTap,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              height: 38,
+              padding: const EdgeInsets.symmetric(horizontal: 15),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: on ? C.text : C.surface,
+                borderRadius: BorderRadius.circular(19),
+                border: Border.all(color: on ? C.text : C.border2),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (warn && !on) ...[Container(width: 7, height: 7, decoration: BoxDecoration(color: C.warn, shape: BoxShape.circle)), const SizedBox(width: 7)],
+                Text(label, style: TextStyle(fontSize: 13.5, fontWeight: on ? FontWeight.w700 : FontWeight.w600, color: on ? C.bg : C.text)),
+              ]),
+            ),
           ),
         ),
       );
@@ -174,22 +200,44 @@ class _PaymentRow extends StatelessWidget {
   Widget build(BuildContext context) => InkWell(
         onTap: () => context.push('/pago/${p.folio}'),
         child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: C.divider))),
-        child: Row(children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Folio #${p.folio}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 2),
-              Text('${clock(p.datePaid)} · ${p.module}', style: TextStyle(fontSize: 12, color: C.text2)),
+          padding: const EdgeInsets.fromLTRB(14, 12, 16, 12),
+          decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: C.divider))),
+          child: Row(children: [
+            StatusIcon(p.status),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(p.module, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, letterSpacing: -0.1)),
+                const SizedBox(height: 2),
+                Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: clock(p.datePaid)),
+                    TextSpan(text: '  ·  ', style: TextStyle(color: C.gray)),
+                    TextSpan(text: 'Folio #${p.folio}'),
+                  ]),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12.5, color: C.text2, fontFeatures: tabular),
+                ),
+              ]),
+            ),
+            const SizedBox(width: 8),
+            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Text(money(p.amount), style: TextStyle(
+                fontSize: 16.5,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.3,
+                fontFeatures: tabular,
+                color: p.status == PayStatus.reembolsada ? C.text2 : C.text,
+                decoration: p.status == PayStatus.reembolsada ? TextDecoration.lineThrough : null,
+                decorationColor: C.text2,
+              )),
+              if (!p.status.isRoutine) ...[
+                const SizedBox(height: 2),
+                Text(p.status.label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: p.status.fg)),
+              ],
             ]),
-          ),
-          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text(money(p.amount), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 4),
-            StatusChip(p.status),
           ]),
-        ]),
         ),
       );
 }

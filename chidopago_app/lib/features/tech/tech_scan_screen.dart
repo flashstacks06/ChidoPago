@@ -121,7 +121,7 @@ class _TechScanScreenState extends State<TechScanScreen> {
               TextField(
                 controller: _query,
                 onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Número de módulo o de negocio', border: OutlineInputBorder()),
+                decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Número de módulo o de negocio'),
               ),
               const SizedBox(height: 10),
               if (_networkError != null) ...[

@@ -46,15 +46,90 @@ ThemeData buildTheme({bool dark = false}) {
 
 ThemeData _theme(bool dark) {
   final base = dark ? ThemeData.dark() : ThemeData.light();
+  final r14 = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+  OutlineInputBorder field(Color c, [double w = 1]) => OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c, width: w));
+  const label = TextStyle(fontFamily: 'Inter', fontSize: 15, fontWeight: FontWeight.w700, letterSpacing: -0.1);
   return ThemeData(
     useMaterial3: true,
     brightness: dark ? Brightness.dark : Brightness.light,
     fontFamily: 'Inter',
     scaffoldBackgroundColor: C.bg,
     canvasColor: C.surface,
+    splashFactory: InkSparkle.splashFactory,
     colorScheme: ColorScheme.fromSeed(seedColor: C.accent, primary: dark ? C.link : C.accent, brightness: dark ? Brightness.dark : Brightness.light, surface: C.surface),
     textTheme: base.textTheme.apply(fontFamily: 'Inter', bodyColor: C.text, displayColor: C.text),
-    bottomSheetTheme: BottomSheetThemeData(backgroundColor: C.surface, surfaceTintColor: Colors.transparent),
+    // Botones: misma altura y radio en toda la app.
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(64, 52),
+        backgroundColor: C.accent,
+        foregroundColor: Colors.white,
+        disabledBackgroundColor: C.border,
+        disabledForegroundColor: C.gray,
+        textStyle: label,
+        shape: r14,
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(64, 52),
+        foregroundColor: C.text,
+        disabledForegroundColor: C.gray,
+        side: BorderSide(color: C.border2),
+        textStyle: label,
+        shape: r14,
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: C.link, textStyle: label.copyWith(fontSize: 14))),
+    // Campos: rellenos, con el mismo borde que el login.
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: C.surface,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      border: field(C.border2),
+      enabledBorder: field(C.border2),
+      focusedBorder: field(C.link, 2),
+      errorBorder: field(C.warn),
+      focusedErrorBorder: field(C.warn, 2),
+      labelStyle: TextStyle(color: C.text2, fontWeight: FontWeight.w500),
+      floatingLabelStyle: TextStyle(color: C.link, fontWeight: FontWeight.w600),
+      hintStyle: TextStyle(color: C.gray),
+      counterStyle: TextStyle(color: C.gray, fontSize: 11),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: dark ? const Color(0xFFE8EFF4) : const Color(0xFF10212E),
+      contentTextStyle: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: dark ? const Color(0xFF10212E) : Colors.white),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: C.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      titleTextStyle: TextStyle(fontFamily: 'Inter', fontSize: 19, fontWeight: FontWeight.w800, color: C.text),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: C.surface,
+      surfaceTintColor: Colors.transparent,
+      dragHandleColor: C.border2,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+    ),
+    switchTheme: SwitchThemeData(
+      trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+      thumbColor: WidgetStateProperty.resolveWith((s) => Colors.white),
+      trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? C.accent : C.border2),
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: C.link, strokeCap: StrokeCap.round),
     dividerColor: C.border,
+    dividerTheme: DividerThemeData(color: C.divider, thickness: 1, space: 1),
   );
+}
+
+/// Escala de texto: títulos de pantalla, de sección y etiquetas pequeñas.
+class Txt {
+  static TextStyle get title => TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -0.8, height: 1.1, color: C.text);
+  static TextStyle get section => TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -0.2, color: C.text);
+  static TextStyle get eyebrow => TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 0.9, color: C.text2);
+  static TextStyle get body2 => TextStyle(fontSize: 13, color: C.text2, height: 1.35);
 }

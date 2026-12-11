@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:go_router/go_router.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
@@ -70,33 +69,18 @@ class PaymentScreen extends StatelessWidget {
             load: () => context.repo.payment(folio),
             builder: (context, d) => ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(12, 16, 20, 24),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
               children: [
-                Row(children: [
-                  IconButton(onPressed: () => context.pop(), icon: const Icon(Icons.chevron_left, size: 28), tooltip: 'Volver'),
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(d.payment.status == PayStatus.porResolver ? 'Pago por resolver' : 'Pago #${d.payment.folio}',
-                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-                    ),
-                  ),
-                ]),
-                Padding(
-                  padding: const EdgeInsets.only(left: 8),
-                  child: Column(children: [
-                    const SizedBox(height: 14),
-                    _Hero(d: d),
-                    const SizedBox(height: 14),
-                    _Timeline(steps: timeline(d)),
-                    const SizedBox(height: 14),
-                    _Facts(d: d),
-                    if (d.payment.status == PayStatus.porResolver) ...[
-                      const SizedBox(height: 24),
-                      _Actions(d: d),
-                    ],
-                  ]),
-                ),
+                DetailHeader(title: d.payment.status == PayStatus.porResolver ? 'Pago por resolver' : 'Pago #${d.payment.folio}'),
+                _Hero(d: d),
+                const SizedBox(height: 12),
+                _Timeline(steps: timeline(d)),
+                const SizedBox(height: 12),
+                _Facts(d: d),
+                if (d.payment.status == PayStatus.porResolver) ...[
+                  const SizedBox(height: 24),
+                  _Actions(d: d),
+                ],
               ],
             ),
           ),
@@ -111,45 +95,61 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = d.payment;
     return Box(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 22),
       child: SizedBox(
         width: double.infinity,
         child: Column(children: [
-          StatusChip(p.status),
+          StatusIcon(p.status, size: 52),
+          const SizedBox(height: 12),
+          Text(money(p.amount), style: const TextStyle(fontSize: 44, fontWeight: FontWeight.w800, height: 1.05, letterSpacing: -1.2, fontFeatures: tabular)),
           const SizedBox(height: 8),
-          Text(money(p.amount), style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w800, height: 1.1, fontFeatures: tabular)),
-          const SizedBox(height: 6),
-          Text('Folio #${p.folio} · ${p.module} · ${clock(p.datePaid)}', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: C.text2)),
+          StatusChip(p.status),
+          const SizedBox(height: 10),
+          Text('${p.module} · ${clock(p.datePaid)}', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: C.text2)),
         ]),
       ),
     );
   }
 }
 
+/// Lo que pasó, en orden, unido por una línea vertical.
 class _Timeline extends StatelessWidget {
   const _Timeline({required this.steps});
   final List<TimelineStep> steps;
   @override
   Widget build(BuildContext context) => Box(
-        child: Column(children: [
-          for (var i = 0; i < steps.length; i++) ...[
-            if (i > 0) const SizedBox(height: 14),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(
-                width: 24, height: 24,
-                decoration: BoxDecoration(color: steps[i].ok ? C.ok : C.warn, shape: BoxShape.circle),
-                child: Icon(steps[i].ok ? Icons.check : Icons.priority_high, size: 15, color: C.dark ? C.bg : Colors.white),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(steps[i].title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 2),
-                  Text(steps[i].detail, style: TextStyle(fontSize: 12, color: C.text2, height: 1.3)),
-                ]),
-              ),
-            ]),
-          ],
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 6),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('QUÉ PASÓ', style: Txt.eyebrow),
+          const SizedBox(height: 14),
+          for (var i = 0; i < steps.length; i++)
+            IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                SizedBox(
+                  width: 26,
+                  child: Column(children: [
+                    Container(
+                      width: 26,
+                      height: 26,
+                      decoration: BoxDecoration(color: steps[i].ok ? C.okBg : C.warnBg, shape: BoxShape.circle, border: Border.all(color: steps[i].ok ? C.ok : C.warn, width: 2)),
+                      child: Icon(steps[i].ok ? Icons.check_rounded : Icons.priority_high_rounded, size: 14, color: steps[i].ok ? C.ok : C.warn),
+                    ),
+                    if (i < steps.length - 1) Expanded(child: Container(width: 2, margin: const EdgeInsets.symmetric(vertical: 3), color: C.border2)),
+                  ]),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 3, bottom: 16),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(steps[i].title, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 2),
+                      Text(steps[i].detail, style: TextStyle(fontSize: 13, color: C.text2, height: 1.35)),
+                    ]),
+                  ),
+                ),
+              ]),
+            ),
         ]),
       );
 }
@@ -167,26 +167,22 @@ class _Facts extends StatelessWidget {
   Widget build(BuildContext context) => Box(
         padding: EdgeInsets.zero,
         child: Column(children: [
+          FactRow('Folio', '#${d.payment.folio}', icon: Icons.tag_rounded, divider: true),
+          FactRow('Módulo', d.payment.module, icon: Icons.water_drop_outlined, divider: true),
           InkWell(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+            borderRadius: const BorderRadius.vertical(bottom: Radius.circular(18)),
             onTap: () async {
               await Clipboard.setData(ClipboardData(text: d.transactionId));
               if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Transacción copiada')));
             },
-            child: Semantics(label: 'Copiar transacción CoDi', child: _row('Transacción CoDi', _short, mono: true, border: true, copy: true)),
+            child: Semantics(
+              label: 'Copiar transacción CoDi',
+              child: FactRow('Transacción CoDi', _short,
+                  icon: Icons.receipt_outlined,
+                  valueStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, fontFeatures: tabular, letterSpacing: 0.4),
+                  trailing: Icon(Icons.copy_rounded, size: 16, color: C.link)),
+            ),
           ),
-          _row('Módulo', d.payment.module),
-        ]),
-      );
-
-  Widget _row(String k, String v, {bool mono = false, bool border = false, bool copy = false}) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(border: border ? Border(bottom: BorderSide(color: C.border)) : null),
-        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Flexible(child: Text(k, style: TextStyle(fontSize: 13, color: C.text2))),
-          const SizedBox(width: 12),
-          Text(v, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, fontFamily: mono ? 'monospace' : null)),
-          if (copy) ...[const SizedBox(width: 8), Icon(Icons.copy_rounded, size: 16, color: C.text2)],
         ]),
       );
 }
@@ -230,23 +226,18 @@ class _ActionsState extends State<_Actions> {
     final onlyRefund = widget.d.payment.reason == centsReason;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (!onlyRefund) ...[
-        SizedBox(
-          height: 52,
-          child: FilledButton(
-            onPressed: _busy ? null : () => _resolve(Resolution.entregado),
-            style: FilledButton.styleFrom(backgroundColor: C.accent, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-            child: const Text('Ya le di su agua · marcar entregado', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-          ),
+        FilledButton.icon(
+          onPressed: _busy ? null : () => _resolve(Resolution.entregado),
+          icon: const Icon(Icons.water_drop_rounded, size: 20),
+          label: const Text('Ya le di su agua · marcar entregado'),
         ),
         const SizedBox(height: 10),
       ],
-      SizedBox(
-        height: 52,
-        child: OutlinedButton(
-          onPressed: _busy ? null : () => _resolve(Resolution.reembolsado),
-          style: OutlinedButton.styleFrom(side: BorderSide(color: C.border2), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-          child: Text('Registrar reembolso por SPEI', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: C.warn)),
-        ),
+      OutlinedButton.icon(
+        onPressed: _busy ? null : () => _resolve(Resolution.reembolsado),
+        style: OutlinedButton.styleFrom(foregroundColor: C.warn),
+        icon: const Icon(Icons.undo_rounded, size: 20),
+        label: const Text('Registrar reembolso por SPEI'),
       ),
     ]);
   }
@@ -280,8 +271,8 @@ class _Confirm extends StatelessWidget {
           height: 52,
           child: FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            style: FilledButton.styleFrom(backgroundColor: refund ? C.warn : C.accent, foregroundColor: refund && C.dark ? C.bg : Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-            child: Text(refund ? 'Ya hice el reembolso' : 'Sí, ya la entregué', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            style: FilledButton.styleFrom(backgroundColor: refund ? C.warn : C.accent, foregroundColor: refund && C.dark ? C.bg : Colors.white),
+            child: Text(refund ? 'Ya hice el reembolso' : 'Sí, ya la entregué'),
           ),
         ),
         const SizedBox(height: 8),

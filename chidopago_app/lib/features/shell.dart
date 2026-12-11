@@ -31,8 +31,10 @@ class AppShell extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: C.surface,
                   borderRadius: BorderRadius.circular(32),
-                  border: Border.all(color: C.border2),
-                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: C.dark ? .45 : .10), blurRadius: 24, offset: const Offset(0, 8))],
+                  border: Border.all(color: C.border),
+                  boxShadow: [
+                    BoxShadow(color: const Color(0xFF10212E).withValues(alpha: C.dark ? .35 : .06), blurRadius: 30, spreadRadius: -6, offset: const Offset(0, 12)),
+                  ],
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   for (var i = 0; i < _items.length; i++)
@@ -75,14 +77,14 @@ class _IslandItem extends StatelessWidget {
           constraints: const BoxConstraints(minWidth: 52, minHeight: 52),
           padding: EdgeInsets.symmetric(horizontal: selected ? 18 : 14),
           decoration: BoxDecoration(
-            color: selected ? C.accentSoft : Colors.transparent,
+            color: selected ? (C.dark ? C.accentSoft : C.accent) : Colors.transparent,
             borderRadius: BorderRadius.circular(26),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icon, size: 24, color: selected ? C.link : C.text2),
+            Icon(icon, size: 24, color: selected ? (C.dark ? C.link : Colors.white) : C.text2),
             if (selected) ...[
               const SizedBox(width: 8),
-              Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: C.link)),
+              Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: C.dark ? C.link : Colors.white)),
             ],
           ]),
         ),

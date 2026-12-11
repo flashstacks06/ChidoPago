@@ -49,12 +49,15 @@ void main() {
     final repo = FakeRepo();
     final state = AppState(repo: repo, tokens: tokens);
     await state.init();
+    tester.view.physicalSize = const Size(390 * 2, 1100 * 2);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(ChidoPagoApp(state: state));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('nav-Pagos')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Folio #1238'));
+    await tester.tap(find.textContaining('Folio #1238'));
     await tester.pumpAndSettle();
 
     expect(find.text('Pago por resolver'), findsOneWidget);
@@ -81,12 +84,15 @@ void main() {
     final repo = FakeRepo();
     final state = AppState(repo: repo, tokens: tokens);
     await state.init();
+    tester.view.physicalSize = const Size(390 * 2, 1100 * 2);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(ChidoPagoApp(state: state));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('nav-Pagos')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Folio #1238'));
+    await tester.tap(find.textContaining('Folio #1238'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ya le di su agua · marcar entregado'));
     await tester.pumpAndSettle();

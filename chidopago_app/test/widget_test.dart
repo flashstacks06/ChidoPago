@@ -25,18 +25,21 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('nav-Pagos')));
     await tester.pumpAndSettle();
-    expect(find.text('Folio #1240'), findsOneWidget);
+    expect(find.textContaining('Folio #1240'), findsOneWidget);
 
     await tester.tap(find.text('Por resolver · 1'));
     await tester.pumpAndSettle();
-    expect(find.text('Folio #1240'), findsNothing);
-    expect(find.text('Folio #1238'), findsOneWidget);
+    expect(find.textContaining('Folio #1240'), findsNothing);
+    expect(find.textContaining('Folio #1238'), findsOneWidget);
   });
 
   testWidgets('con sesión guardada abre Inicio; Salir regresa a Login', (tester) async {
     final tokens = MemoryTokens()..value = 'tok';
     final state = AppState(repo: FakeRepo(), tokens: tokens);
     await state.init();
+    tester.view.physicalSize = const Size(390 * 2, 1100 * 2);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(ChidoPagoApp(state: state));
     await tester.pumpAndSettle();
     expect(find.text('Cobrado con CoDi'), findsOneWidget);

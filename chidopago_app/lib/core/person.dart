@@ -58,13 +58,37 @@ class RoleChip extends StatelessWidget {
 
 /// Encabezado con la persona que inició sesión. Tocarlo permite poner o cambiar su nombre.
 class PersonHeader extends StatelessWidget {
-  const PersonHeader({super.key, required this.profile});
+  const PersonHeader({super.key, required this.profile, this.compact = false});
   final Profile profile;
+
+  /// En Inicio: saludo con el primer nombre, sin etiqueta de rol.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final p = profile;
     final subtitle = p.isTech ? 'ID ${p.businessNumber}' : '${p.businessName} · ${p.businessNumber}';
+    if (compact) {
+      final first = p.name.trim().split(RegExp(r'\s+')).first;
+      return InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => editName(context, p.name),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(children: [
+            Avatar(name: p.displayName, isTech: p.isTech, size: 44),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(p.name.isEmpty ? 'Agrega tu nombre' : 'Hola, $first', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -0.4)),
+                const SizedBox(height: 1),
+                Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: C.text2)),
+              ]),
+            ),
+          ]),
+        ),
+      );
+    }
     return InkWell(
       borderRadius: BorderRadius.circular(16),
       onTap: () => editName(context, p.name),

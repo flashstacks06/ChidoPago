@@ -75,7 +75,7 @@ class _DisplayEditorState extends State<DisplayEditor> {
   Widget _hour(String label, int value, void Function(int) set) => DropdownButtonFormField<int>(
         key: ValueKey('$label$value'),
         initialValue: value,
-        decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), isDense: true),
+        decoration: InputDecoration(labelText: label, isDense: true),
         items: [for (var h = 0; h < 24; h++) DropdownMenuItem(value: h, child: Text(_fmt(h)))],
         onChanged: _busy ? null : (h) { if (h != null) setState(() { set(h); _justSaved = false; }); },
       );
@@ -86,7 +86,7 @@ class _DisplayEditorState extends State<DisplayEditor> {
     final changed = _s != _saved;
     return Box(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Pantalla del módulo', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+        Text('Pantalla del módulo', style: Txt.section),
         const SizedBox(height: 4),
         Text('Logo, color y texto del negocio. Se envía por internet.', style: TextStyle(fontSize: 12, color: C.text2, height: 1.35)),
         const SizedBox(height: 14),
@@ -141,7 +141,7 @@ class _DisplayEditorState extends State<DisplayEditor> {
           enabled: !_busy,
           maxLength: DisplaySettings.maxTagline,
           onChanged: (v) => setState(() { _s = _s.copyWith(tagline: v); _justSaved = false; }),
-          decoration: const InputDecoration(labelText: 'Subtítulo', hintText: 'Agua purificada · Autoservicio', border: OutlineInputBorder()),
+          decoration: const InputDecoration(labelText: 'Subtítulo', hintText: 'Agua purificada · Autoservicio'),
         ),
         const SizedBox(height: 4),
         Row(children: [
