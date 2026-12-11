@@ -1,5 +1,6 @@
 # Carcasa ChidoPago para EXTERIOR, para Fusion. Medidas en mm.
 # Cambia las MEDIDAS y vuelve a ejecutar: crea un diseño nuevo y exporta los STL a ./stl
+# Cada pieza es su propio componente (ensamble): ./stl/piezas/*.stl una por pieza, y ./stl/ensamble.step/.3mf/.f3d juntas.
 #
 # Montaje con dos juegos de tornillos (M3x25 cortados):
 #   1) CIERRE: 4 de 12 mm, por detrás de la tapa hacia el frente. La cabeza queda a ras.
@@ -7,23 +8,27 @@
 #      (no entra agua a la caja). Perforar la máquina con plantilla.svg.
 # Por fuera no queda ningún tornillo a la vista.
 # Imprimir en ASA o PETG (el PLA se deforma al sol).
+import math
 import os
 import adsk.core, adsk.fusion
 
+CARPETA = globals().get('CARPETA') or os.path.dirname(os.path.abspath(__file__))
+
 # ---------- PANTALLA 2.4" ST7789V (placa de 47x71 según la ficha) ----------
-PCB_W = 47.0      # placa: ancho
+PCB_W = 46.9      # placa: ancho (medido del 3MF de la pantalla)
 PCB_H = 71.0      #   alto (pines arriba)
-PCB_T = 1.6       #   grosor
-LCD_T = 3.0       #   cuánto sobresale el cristal sobre la placa (SUPUESTO: mídelo)
-AG_DX = 38.5      # distancia entre agujeros, horizontal (estimada de la foto)
-AG_DY = 66.0      #   vertical
-AA_W = 37.6       # área visible (medida sobre las fotos)
-AA_H = 49.4
+PCB_T = 1.2       #   grosor
+LCD_T = 3.3       #   cuánto sobresale el cristal sobre la placa (3MF: 4.5 de alto total − 1.2 de placa; confirma con calibrador)
+AG_DX = 37.7      # distancia entre agujeros, horizontal (3MF)
+AG_DY = 65.8      #   vertical
+AA_W = 37.4       # área visible (3MF)
+AA_H = 49.7
 AA_DY = 2.9       # el área visible queda más arriba que el centro de la placa
 
 PERF_W = 50.0     # placa perforada (la de 5x7 cm)
 PERF_H = 70.0
 PERF_T = 1.6
+PERF_R = 3.0      # esquinas redondeadas de la placa (Edge.Cuts de KiCad: arcos de 3 mm)
 
 # ---------- CARCASA ----------
 W_EXT, H_EXT, D = 72.0, 132.0, 35.0   # D = fondo del frente (sin la tapa)
@@ -121,8 +126,9 @@ def crear():
     BLANCO, AZUL, OSCURO = (240, 242, 244), (2, 119, 189), (12, 12, 14)
     GRIS, VERDE = (150, 158, 165), (30, 90, 60)
 
-    def componente(nombre):
-        o = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+    def componente(nombre, padre=None):
+        """Componente nuevo, dentro de `padre` (un subensamble) o en la raíz."""
+        o = (padre or root).occurrences.addNewComponent(adsk.core.Matrix3D.create())
         o.component.name = nombre
         return o.component
 
@@ -131,6 +137,15 @@ def crear():
         b.name = nombre
         b.appearance = color(rgb)
         return b
+
+    usados = {}
+
+    def suelta(padre, nombre, cuerpo, rgb):
+        """Una pieza = un componente propio (dentro del subensamble `padre`) con su cuerpo."""
+        usados[nombre] = usados.get(nombre, 0) + 1
+        if usados[nombre] > 1:
+            nombre = '%s %d' % (nombre, usados[nombre])
+        return agregar(componente(nombre, padre), cuerpo, nombre, rgb)
 
     front_in = D - WALL
     poste = MICA_T + 0.5 + LCD_T          # protector + holgura (que no apriete el cristal) + cristal
@@ -165,13 +180,13 @@ def crear():
     for sx in (-1, 1):
         tb.booleanOperation(frente, box(sx * (MICA_W / 2 + 0.9), PCB_CY, front_in - 2.5, 1.2, 40, 2.5), U)
     tb.booleanOperation(frente, box(0, PCB_CY - MICA_H / 2 - 0.9, front_in - 2.5, 24, 1.2, 2.5), U)
-    # 4 postes para atornillar la pantalla (M2.5x6 autorroscante, desde atrás)
+    # 4 postes para atornillar la pantalla (M2x6 autorroscante, desde atrás; hueco guía de 1.7 mm)
     for x, y in agujeros:
         tb.booleanOperation(frente, vcyl(x, y, front_in - poste, front_in, 2.2), U)
         tb.booleanOperation(frente, refuerzo(x, y, front_in - 1.5, front_in, 2.2, 2.8), U)
-        quitar(frente, vcyl(x, y, front_in - poste - 1, front_in - poste + 4.6, 1.05))
+        quitar(frente, vcyl(x, y, front_in - poste - 1, front_in - poste + 4.6, 0.85))
     # ---------- TEXTOS grabados 0.6 mm ----------
-    cp_txt = componente('Textos (otro color)')
+    cp_txt = componente('Letras (otro color)')
 
     def texto(s, y, h, rgb):
         pi = cp_txt.constructionPlanes.createInput()
@@ -219,40 +234,53 @@ def crear():
         tb.booleanOperation(tapa, vcyl(x, y, 0, 7, 4.0), U)
         tb.booleanOperation(tapa, refuerzo(x, y, 0, 2.0, 6.0, 4.0), U)
         quitar(tapa, vcyl(x, y, -TAPA - 1, 6.5, 1.3))
-    # placa perforada: 4 apoyos con guías en L (fijar con un punto de silicón)
+    # placa (contorno redondeado, `extra` mm hacia afuera): sirve para los apoyos y para la placa de referencia
+    def placa_redonda(z0, z1, extra=0.0):
+        r = PERF_R + extra
+        w, h = PERF_W + 2 * extra, PERF_H + 2 * extra
+        partes = [box(0, PERF_CY, z0, w - 2 * r, h, z1 - z0), box(0, PERF_CY, z0, w, h - 2 * r, z1 - z0)]
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                partes.append(vcyl(sx * (PERF_W / 2 - PERF_R), PERF_CY + sy * (PERF_H / 2 - PERF_R), z0, z1, r))
+        return unir(partes)
+
+    # placa: 4 apoyos con guías en L que siguen el redondeo de la esquina (fijar con un punto de silicón).
+    # Abajo (hasta PERF_Z) es sólido y sostiene la placa; arriba queda solo la pared, a HOLG de la placa.
+    alto_guia = PERF_Z + PERF_T + 0.8
     for sx in (-1, 1):
         for sy in (-1, 1):
             x, y = sx * PERF_W / 2, PERF_CY + sy * PERF_H / 2
-            tb.booleanOperation(tapa, box(x - sx * 2.5, y - sy * 2.5, 0, 5, 5, PERF_Z), U)
-            g = unir([box(x + sx * (HOLG + 1.0), y - sy * 2.5, 0, 2.0, 5, PERF_Z + PERF_T + 0.8),
-                      box(x - sx * 2.5, y + sy * (HOLG + 1.0), 0, 5, 2.0, PERF_Z + PERF_T + 0.8),
-                      box(x + sx * (HOLG + 2.0) / 2, y + sy * (HOLG + 2.0) / 2, 0, HOLG + 2.0, HOLG + 2.0, PERF_Z + PERF_T + 0.8),
-                      box(x, y, 0, 2 * (HOLG + 2.0), 2 * (HOLG + 2.0), PERF_Z)])
-            quitar(g, box(x - sx * (5 - HOLG) / 2, y - sy * (5 - HOLG) / 2, PERF_Z, 5 + HOLG, 5 + HOLG, 4))
+            lado = 5 + HOLG + 2.0                      # cada pata: 5 mm hacia adentro + holgura + pared
+            zona = box(x + sx * (HOLG + 2.0 - 5) / 2, y + sy * (HOLG + 2.0 - 5) / 2, 0, lado, lado, alto_guia)
+            g = placa_redonda(0, alto_guia, HOLG + 2.0)
+            tb.booleanOperation(g, zona, INT)
+            quitar(g, placa_redonda(PERF_Z, alto_guia + 1, HOLG))
             tb.booleanOperation(tapa, g, U)
     # el cable entra por detrás; puente para sujetarlo con un cincho y que un jalón no llegue a la bornera
     quitar(tapa, vcyl(0, CABLE_Y, -TAPA - 1, 1, CABLE_D / 2))
     tb.booleanOperation(tapa, box(13, CABLE_Y, 0, 7, 9, 5.2), U)
     quitar(tapa, box(14, CABLE_Y, 0.8, 11, 3.5, 2.2))
     cp_t = componente('Tapa')
-    b_tapa = agregar(cp_t, tapa, 'tapa', BLANCO)
+    b_tapa = agregar(cp_t, tapa, 'tapa', OSCURO)
 
-    # ---------- REFERENCIA (no se imprime) ----------
-    cp_e = componente('Referencia')
+    # ---------- PIEZAS DE REFERENCIA (no se imprimen): cada una es su componente, en subensambles ----------
+    cp_pant = componente('Pantalla ST7789')
+    cp_perf = componente('Placa perforada (ensamble)')
+    cp_torn = componente('Tornillos de cierre M3x12')
     arriba = PERF_Z + PERF_T
     x0, y0 = -PERF_W / 2, PERF_CY - PERF_H / 2   # esquina inferior izquierda de la perforada
 
     def pieza(nombre, x, y, w, h, alt, rgb):
         """x, y = esquina inferior izquierda medida sobre la placa perforada."""
-        return agregar(cp_e, box(x0 + x + w / 2, y0 + y + h / 2, arriba, w, h, alt), nombre, rgb)
+        return suelta(cp_perf, nombre, box(x0 + x + w / 2, y0 + y + h / 2, arriba, w, h, alt), rgb)
 
     pantalla = box(0, PCB_CY, pcb_back, PCB_W, PCB_H, PCB_T)
     for x, y in agujeros:
-        quitar(pantalla, vcyl(x, y, pcb_back - 1, pcb_back + PCB_T + 1, 2.3))
+        quitar(pantalla, vcyl(x, y, pcb_back - 1, pcb_back + PCB_T + 1, 1.0))   # agujero de 2.0 mm
     refs = [
-        agregar(cp_e, pantalla, 'placa pantalla', VERDE),
-        agregar(cp_e, box(0, PCB_CY, pcb_back + PCB_T, 44.4, 61.5, LCD_T), 'cristal', OSCURO),
-        agregar(cp_e, box(0, PERF_CY, PERF_Z, PERF_W, PERF_H, PERF_T), 'placa perforada', VERDE),
+        suelta(cp_pant, 'placa pantalla', pantalla, VERDE),
+        suelta(cp_pant, 'cristal', box(0, PCB_CY, pcb_back + PCB_T, 42.7, 61.1, LCD_T), OSCURO),
+        suelta(cp_perf, 'placa perforada', placa_redonda(PERF_Z, PERF_Z + PERF_T), VERDE),
         pieza('bornera 4 polos', 15, 2, 20, 8, 10, VERDE),
         pieza('fusible', 8, 12, 8, 4, 8, (210, 170, 40)),
         pieza('diodo', 30, 12.5, 9, 3, 3, OSCURO),
@@ -267,7 +295,7 @@ def crear():
     acrilico = box(0, PCB_CY, front_in - MICA_T, MICA_W, MICA_H, MICA_T)
     for x, y in agujeros:
         quitar(acrilico, vcyl(x, y, front_in - MICA_T - 1, front_in + 1, MICA_AG / 2))
-    b_mica = agregar(cp_e, acrilico, 'protector', (190, 225, 245))
+    b_mica = suelta(None, 'protector acrílico 3 mm', acrilico, (190, 225, 245))
     b_mica.opacity = 0.25
 
     # ---------- REDONDEOS ----------
@@ -315,26 +343,57 @@ def crear():
                             if abs(e.boundingBox.maxPoint.x - CABLE_D / 20) < 1e-3], (1.5, 1.0), 'entrada del cable')
     intentar(cp_t, lambda: bordes(cara_plana(b_tapa, -TAPA), True), (0.8, 0.5), 'canto de la tapa')
 
+    # base de los apoyos de la placa: la tapa se imprime sobre la cama y una esquina viva ahí se parte en la capa
+    def base_apoyos(con_torres):
+        elegidas = []
+        for lazo in cara_plana(b_tapa, 0).loops:
+            if lazo.isOuter:
+                continue
+            for e in lazo.edges:
+                ev = e.evaluator
+                _, a, b = ev.getParameterExtents()
+                _, p = ev.getPointAtParameter((a + b) / 2)
+                px, py = p.x * 10, p.y * 10
+                cerca = any(abs(px - sx * PERF_W / 2) < 8.5 and abs(py - (PERF_CY + sy * PERF_H / 2)) < 8.5
+                            for sx in (-1, 1) for sy in (-1, 1))
+                # el cono de las torres de montaje ya es su propio redondeo
+                torre = any(abs(math.hypot(px - mx, py - my) - 6.0) < 0.1 for mx, my in MONTAJE)
+                if cerca and (con_torres or not torre):
+                    elegidas.append(e)
+        return elegidas
+
+    hecho = False
+    for con_torres in (False, True):
+        for r in (1.5, 1.0, 0.6):
+            try:
+                redondear(cp_t, base_apoyos(con_torres), r, 'base de los apoyos de la placa')
+                hecho = True
+                break
+            except RuntimeError as err:
+                print('no se pudo base de los apoyos', r, 'con torres' if con_torres else '', str(err).split('\n')[0][:90])
+        if hecho:
+            break
+
     # ---------- DETALLE DE LA PANTALLA (de las fotos) ----------
     def det(nombre, x, y, z, w, h, d, rgb):
         """x, y respecto al centro de la placa de la pantalla; z = cara de abajo."""
-        refs.append(agregar(cp_e, box(x, PCB_CY + y, z, w, h, d), nombre, rgb))
+        refs.append(suelta(cp_pant, nombre, box(x, PCB_CY + y, z, w, h, d), rgb))
 
     metal, negro, naranja = (205, 208, 212), (25, 25, 28), (200, 130, 40)
     frente_pcb = pcb_back + PCB_T
     for sx in (-1, 1):                       # pestañas metálicas a los lados del cristal
         for y in (-23.3, 23.3):
-            det('pestaña', sx * 22.85, y, frente_pcb, 1.2, 6.5, LCD_T - 0.8, metal)
-    det('soldaduras de los pines', 0, 33.2, frente_pcb, 20.5, 2.4, 2.0, metal)
-    det('plástico de los pines', 0, 33.2, pcb_back - 2.5, 20.5, 2.5, 2.5, negro)
-    det('conectores Dupont', 0, 33.2, pcb_back - 16.5, 20.5, 2.6, 14.0, negro)
+            det('pestaña', sx * (PCB_W / 2 - 0.65), y, frente_pcb, 1.2, 6.5, LCD_T - 0.8, metal)
+    det('soldaduras de los pines', 0, 33.4, frente_pcb, 20.5, 2.4, 2.0, metal)
+    det('plástico de los pines', 0, 33.4, pcb_back - 2.5, 20.5, 2.5, 2.5, negro)
+    det('conectores Dupont', 0, 33.4, pcb_back - 16.5, 20.5, 2.6, 14.0, negro)
     det('conector de la cinta', 0, -17.0, pcb_back - 2.2, 17.0, 5.5, 2.2, (235, 232, 220))
     det('cinta naranja', 0, -26.0, pcb_back - 1.2, 12.0, 12.5, 1.2, naranja)
 
     # tornillos de cierre M3x12, para ver dónde van
     for i, (x, y) in enumerate(esquinas):
         t_ = unir([vcyl(x, y, 0.2 - 3.0, 0.2, 2.75), vcyl(x, y, 0.2, 12.2, 1.3)])
-        refs.append(agregar(cp_e, t_, 'tornillo de cierre %d' % (i + 1), (200, 200, 205)))
+        refs.append(suelta(cp_torn, 'tornillo de cierre %d' % (i + 1), t_, (200, 200, 205)))
 
     # ---------- REVISIÓN DE PIEZAS (un choque no avisa si algo FALTA) ----------
     def hay(cuerpo, x, y, z):
@@ -412,6 +471,18 @@ def crear():
     with open(os.path.join(CARPETA, 'protector.svg'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(o))
 
+    # lo mismo en DXF (mm, capa CORTE) para el corte: contorno y 4 agujeros, con el origen en la esquina
+    dxf = ['0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES']
+    esq = [(0, 0), (MICA_W, 0), (MICA_W, MICA_H), (0, MICA_H)]
+    for (xa, ya), (xb, yb) in zip(esq, esq[1:] + esq[:1]):
+        dxf += ['0', 'LINE', '8', 'CORTE', '10', '%g' % xa, '20', '%g' % ya, '11', '%g' % xb, '21', '%g' % yb]
+    for x, y in agujeros:
+        dxf += ['0', 'CIRCLE', '8', 'CORTE', '10', '%g' % round(MICA_W / 2 + x, 3),
+                '20', '%g' % round(MICA_H / 2 + (y - PCB_CY), 3), '40', '%g' % (MICA_AG / 2)]
+    dxf += ['0', 'ENDSEC', '0', 'EOF']
+    with open(os.path.join(CARPETA, 'protector.dxf'), 'w', encoding='utf-8') as f:
+        f.write('\n'.join(dxf) + '\n')
+
     # ---------- EXPORTAR ----------
     os.makedirs(SALIDA, exist_ok=True)
     em = design.exportManager
@@ -455,6 +526,25 @@ def crear():
     cp_p = componente('Marco de prueba')
     stl(agregar(cp_p, prueba, 'marco de prueba', GRIS), 'marco_prueba')
     root.occurrences.item(root.occurrences.count - 1).isLightBulbOn = False
+
+    # ---------- PIEZAS INDIVIDUALES Y ENSAMBLE ----------
+    # un STL por pieza, ya en su lugar del ensamble (importados juntos quedan armados)
+    ayuda = ('Frente multicolor', 'Marco de prueba')
+    carpeta_p = os.path.join(SALIDA, 'piezas')
+    os.makedirs(carpeta_p, exist_ok=True)
+    for f in os.listdir(carpeta_p):
+        if f.endswith('.stl'):
+            os.remove(os.path.join(carpeta_p, f))
+    hojas = [o for o in root.allOccurrences
+             if o.component.bRepBodies.count and o.component.name not in ayuda]
+    for o in hojas:
+        stl(o.component, os.path.join('piezas', o.component.name.replace(' ', '_').replace('/', '-')))
+    print('piezas individuales:', len(hojas))
+    # ensamble completo (lo oculto no se exporta)
+    em.execute(em.createSTEPExportOptions(os.path.join(SALIDA, 'ensamble.step'), root))
+    em.execute(em.createC3MFExportOptions(root, os.path.join(SALIDA, 'ensamble.3mf')))
+    em.execute(em.createFusionArchiveExportOptions(os.path.join(SALIDA, 'ensamble.f3d'), root))
+    print('ensamble exportado')
 
     vp = app.activeViewport
     cam = vp.camera
