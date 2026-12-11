@@ -77,7 +77,7 @@ struct Button {
 static Button btnCoin{PIN_BTN_COIN}, btn1{PIN_BTN_PROD1}, btn2{PIN_BTN_PROD2};
 
 static void logCredit(const char* source, uint32_t pesos) {
-  screen.credited(pesos, source[0] == 'm' && source[1] == 'o' && source[2] == 'd');  // "modulo" = CoDi; "moneda" = el botón
+  screen.credited(pesos);
   Serial.printf("[%lu] CREDITO +$%lu (%s) -> saldo $%lu\n", (unsigned long)millis(), (unsigned long)pesos, source,
                 (unsigned long)machine.credit());
 }
@@ -127,12 +127,12 @@ void loop() {
   portEXIT_CRITICAL(&mux);
   if (pulses) {
     uint32_t pesos = machine.addPulses(pulses);
-    if (pesos) logCredit("modulo", pesos);
+    if (pesos) logCredit("pulsos", pesos);  // módulo o monedero: comparten la línea
   }
 
   if (btnCoin.pressed(now)) {  // moneda simulada: el monedero físico sigue funcionando
     uint32_t pesos = machine.addPulses(PULSES_PER_PESO);
-    if (pesos) logCredit("moneda", pesos);
+    if (pesos) logCredit("boton", pesos);
   }
   if (btn1.pressed(now)) buy(0);
   if (btn2.pressed(now)) buy(1);

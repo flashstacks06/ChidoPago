@@ -10,7 +10,7 @@ class Screen {
   void idle(uint32_t credit, uint32_t missing);        // missing > 0: "Faltan $X"
   void dispensing(int idx, int percent, uint32_t credit);
   void done(int idx, uint32_t credit);                 // "¡Listo!" al terminar de despachar
-  void credited(uint32_t pesos, bool fromModule);      // aviso "+$15 · CoDi" (solo se ve en la pantalla de crédito)
+  void credited(uint32_t pesos);                       // aviso "+$15" (solo se ve en la pantalla de crédito)
   void service();                                      // llamar en cada vuelta de loop(): anima y dibuja
 
  private:

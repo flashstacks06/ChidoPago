@@ -234,10 +234,11 @@ void Screen::idle(uint32_t credit, uint32_t missing) {
   missing_ = missing;
 }
 
-void Screen::credited(uint32_t pesos, bool fromModule) {
+void Screen::credited(uint32_t pesos) {
   if (mode_ != 1 || !g_chip) return;
-  char s[28];
-  snprintf(s, sizeof s, "+$%lu · %s", (unsigned long)pesos, fromModule ? "CoDi" : "moneda");
+  // Sin origen: el módulo y el monedero entregan pulsos por la misma línea y no se distinguen.
+  char s[16];
+  snprintf(s, sizeof s, "+$%lu", (unsigned long)pesos);
   setText(g_chipText, s);
   lv_anim_delete(g_chip, nullptr);
   lv_obj_remove_flag(g_chip, LV_OBJ_FLAG_HIDDEN);
