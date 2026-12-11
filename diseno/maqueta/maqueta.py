@@ -9,8 +9,8 @@ import os
 
 CARPETA = globals().get('CARPETA') or os.path.dirname(os.path.abspath(__file__))
 
-T = 3.0                       # grosor del MDF
-F = 2 * T                     # la fachada es doble (dos capas pegadas): con 3 mm sola se pandea
+T = 2.5                       # grosor del MDF (el proveedor solo tiene 2.5 mm)
+F = 2 * T                     # la fachada es doble (dos capas pegadas): delgada sola se pandea
 W, H = 260.0, 380.0           # fachada: ancho y alto total
 BASE_Z0, BASE_Z1 = -80.0, 120.0   # la base sale 8 cm al frente (vaso) y 12 cm atrás
 SOPORTE_Z, SOPORTE_Y = 110.0, 200.0
@@ -45,6 +45,10 @@ VENTANA = (AA_W + 1.4, AA_H + 1.4)
 MOD_W, MOD_H, MOD_D = 72.0, 132.0, 38.0
 MOD_TORNILLOS = [(sx * 22.0, y) for sx in (-1, 1) for y in (-52.0, 45.0)]
 MOD_CABLE = (0.0, -55.0, 12.0)
+# Case real (diseno/carcasa/carcasa.py): tapa de 3, frente de 35 de fondo, ventana centrada 12.9 arriba del centro
+CASE_TAPA, CASE_FONDO = 3.0, 35.0
+CASE_VENTANA_DY = 12.9            # PCB_CY + AA_DY de carcasa.py
+CASE_PANTALLA = (37.4, 49.7)      # área visible de la pantalla
 
 MANGUERA_D = 8.2              # diámetro exterior de la manguera
 
@@ -192,6 +196,32 @@ def _acomodo(lista, ancho, alto, sep, corte, punt):
     return hojas
 
 
+def poligono(x, y, r, error=0.01):
+    """Círculo como polígono cerrado (el lado se separa del círculo como mucho `error` mm). LaserCAD dibujaba los
+    CIRCLE del DXF con una línea tangente pegada que no se podía borrar sin borrar el círculo. Se usa en el boceto
+    de Fusion y en los DXF de respaldo."""
+    n = max(24, math.ceil(math.pi / math.acos(1 - error / r)))
+    return [(x + r * math.cos(2 * math.pi * k / n), y + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
+
+
+def dxf_r12(lazos, circulos):
+    """DXF R12 en mm: cada contorno es una POLYLINE cerrada y cada agujero redondo un CIRCLE. Con líneas sueltas,
+    LaserCAD unía mal los tramos y dibujaba rayas que no existen."""
+    d = ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1009', '9', '$INSUNITS', '70', '4',
+         '9', '$MEASUREMENT', '70', '1', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES']
+    for pts in lazos:
+        d += ['0', 'POLYLINE', '8', 'CORTE', '66', '1', '10', '0.0', '20', '0.0', '30', '0.0', '70', '1']
+        for x, y in pts:
+            d += ['0', 'VERTEX', '8', 'CORTE', '10', '%.3f' % x, '20', '%.3f' % y, '30', '0.0']
+        d += ['0', 'SEQEND', '8', 'CORTE']
+    for x, y, r in circulos:   # como polígonos: ver poligono()
+        d += ['0', 'POLYLINE', '8', 'CORTE', '66', '1', '10', '0.0', '20', '0.0', '30', '0.0', '70', '1']
+        for px, py in poligono(x, y, r):
+            d += ['0', 'VERTEX', '8', 'CORTE', '10', '%.4f' % px, '20', '%.4f' % py, '30', '0.0']
+        d += ['0', 'SEQEND', '8', 'CORTE']
+    return '\n'.join(d + ['0', 'ENDSEC', '0', 'EOF']) + '\n'
+
+
 def escribir_laser():
     carpeta = os.path.join(CARPETA, 'laser')
     os.makedirs(carpeta, exist_ok=True)
@@ -202,28 +232,85 @@ def escribir_laser():
     for n, hoja in enumerate(hojas, 1):
         svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="%gmm" height="%gmm" viewBox="0 0 %g %g">'
                % (ancho, alto, ancho, alto), '<g fill="none" stroke="#FF0000" stroke-width="0.1">']
-        dxf = ['0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES']
+        lazos, circulos = [], []
         for p, girado, dx, dy in hoja:
             def mover(u, v):
                 return (dx - v, u + dy) if girado else (u + dx, v + dy)
             for lazo in p.contornos():
                 pts = [mover(u, v) for u, v in lazo]
+                lazos.append(pts)
                 svg.append('<path d="M%s Z"/>' % ' L'.join('%.3f %.3f' % (u, alto - v) for u, v in pts))
-                for (a, b), (c, d) in zip(pts, pts[1:] + pts[:1]):
-                    dxf += ['0', 'LINE', '8', 'CORTE', '10', '%.3f' % a, '20', '%.3f' % b,
-                            '11', '%.3f' % c, '21', '%.3f' % d]
             for cu, cv, d in p.circulos:
                 u, v = mover(cu, cv)
+                circulos.append((u, v, d / 2))
                 svg.append('<circle cx="%.3f" cy="%.3f" r="%.3f"/>' % (u, alto - v, d / 2))
-                dxf += ['0', 'CIRCLE', '8', 'CORTE', '10', '%.3f' % u, '20', '%.3f' % v,
-                        '40', '%.3f' % (d / 2)]
         svg.append('</g></svg>')
-        dxf += ['0', 'ENDSEC', '0', 'EOF']
         with open(os.path.join(carpeta, 'hoja%d.svg' % n), 'w') as f:
             f.write('\n'.join(svg))
         with open(os.path.join(carpeta, 'hoja%d.dxf' % n), 'w') as f:
-            f.write('\n'.join(dxf) + '\n')
+            f.write(dxf_r12(lazos, circulos))
         print('hoja', n, ', '.join(e[0].nombre for e in hoja))
+    escribir_juntas(carpeta)
+
+
+SEP_JUNTAS = 3.0   # separación entre piezas en todas_las_piezas.dxf
+
+
+def _ancho_en(lazo, v):
+    """Mayor u del contorno a la altura v (corte horizontal del polígono)."""
+    us = []
+    for (u1, v1), (u2, v2) in zip(lazo, lazo[1:] + lazo[:1]):
+        if min(v1, v2) <= v <= max(v1, v2):
+            us += [u1, u2] if v1 == v2 else [u1 + (u2 - u1) * (v - v1) / (v2 - v1)]
+    return max(us) if us else 0.0
+
+
+def acomodo_junto():
+    """Todas las piezas en una sola área, lo más juntas posible, para comprar el mínimo de MDF.
+    Fachada | refuerzo | base arriba y los dos soportes acostados abajo, encajados uno contra otro (el
+    segundo girado 180°: la diagonal de uno entra en la del otro). Devuelve [(panel, mover(u, v))]."""
+    s = SEP_JUNTAS
+    frente, base, s_izq, s_der, refuerzo = paneles()
+    fw = W                                          # fachada: u -W/2..W/2, v 0..H
+    largo = SOPORTE_Y                               # soporte: u 0..SOPORTE_Z, v 0..SOPORTE_Y
+    lazo = max(s_izq.contornos(), key=len)
+    pasos = [largo * i / 400 for i in range(401)]
+    alto_par = max(_ancho_en(lazo, v) + _ancho_en(lazo, largo - v) for v in pasos) + s
+    x3 = 2 * (fw + s)
+    yb = alto_par + s                                 # la base va arriba de los soportes
+    return [
+        (frente, lambda u, v: (u + fw / 2, v)),
+        (refuerzo, lambda u, v: (u + fw / 2 + fw + s, v)),
+        (base, lambda u, v: (x3 + u + fw / 2, yb + v - BASE_Z0)),
+        (s_izq, lambda u, v: (x3 + v, u)),                       # acostado: largo en x, ancho en y
+        (s_der, lambda u, v: (x3 + largo - v, alto_par - u)),    # girado 180°, encaja en la diagonal
+    ]
+
+
+def escribir_juntas(carpeta):
+    piezas = acomodo_junto()
+    lineas, circulos = [], []
+    for p, mover in piezas:
+        for lazo in p.contornos():
+            pts = [mover(u, v) for u, v in lazo]
+            lineas.append(pts)
+        for cu, cv, d in p.circulos:
+            circulos.append(mover(cu, cv) + (d / 2,))
+    xs = [x for l in lineas for x, _ in l]
+    ys = [y for l in lineas for _, y in l]
+    ancho, alto = max(xs) - min(xs), max(ys) - min(ys)
+    svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="%.1fmm" height="%.1fmm" viewBox="0 0 %.3f %.3f">'
+           % (ancho, alto, ancho, alto), '<g fill="none" stroke="#FF0000" stroke-width="0.2">']
+    for pts in lineas:
+        svg.append('<path d="M%s Z"/>' % ' L'.join('%.3f %.3f' % (u, alto - v) for u, v in pts))
+    for u, v, r in circulos:
+        svg.append('<circle cx="%.3f" cy="%.3f" r="%.3f"/>' % (u, alto - v, r))
+    svg.append('</g></svg>')
+    with open(os.path.join(carpeta, 'todas_las_piezas.dxf'), 'w') as f:
+        f.write(dxf_r12(lineas, circulos))
+    with open(os.path.join(carpeta, 'todas_las_piezas.svg'), 'w') as f:
+        f.write('\n'.join(svg))
+    print('todas_las_piezas.dxf: %.1f x %.1f mm (escala 1:1, mm)' % (ancho, alto))
 
 
 # ---------- ARTE ADHESIVO (cubre toda la fachada, cabe en tabloide) ----------
@@ -404,6 +491,61 @@ def fusion():
             quitar(cuerpo, inclinado(p))
         agregar(oc_mdf, cuerpo, p.nombre, BLANCO if p.nombre.startswith('fachada') else MDF)
 
+    # ---- corte láser exportado por Fusion ----
+    # Los DXF escritos a mano salían con rayas que no existen en LaserCAD. Aquí cada panel 3D se acuesta en su
+    # lugar del acomodo, se proyecta su cara a un boceto y Fusion escribe el DXF (reemplaza los de laser/).
+    def laser_fusion():
+        V3 = adsk.core.Vector3D.create
+        mdf = {b.name: b for b in oc_mdf.component.bRepBodies}
+        ejes = {'z': (V3(1, 0, 0), V3(0, 1, 0)), 'y': (V3(1, 0, 0), V3(0, 0, -1)), 'x': (V3(0, 0, -1), V3(0, 1, 0))}
+
+        def origen(p):   # punto (u, v) = (0, 0) en la cara del panel
+            return {'z': P(0, 0, p.desde), 'y': P(0, p.desde, 0), 'x': P(p.desde, 0, 0)}[p.eje]
+
+        def mov(girado, dx, dy):   # igual que en escribir_laser
+            return (lambda u, v: (dx - v, u + dy)) if girado else (lambda u, v: (u + dx, v + dy))
+
+        hojas = [('todas_las_piezas', acomodo_junto())]
+        for n, hoja in enumerate(acomodar(paneles(), 600.0, 400.0), 1):
+            hojas.append(('hoja%d' % n, [(p, mov(g, dx, dy)) for p, g, dx, dy in hoja]))
+        for nombre, piezas in hojas:
+            oc = componente('Láser ' + nombre)
+            sk = oc.component.sketches.add(oc.component.xYConstructionPlane)
+            sk.name = nombre
+            for p, mover in piezas:
+                (x0, y0), (xu, yu), (xv, yv) = mover(0, 0), mover(1, 0), mover(0, 1)
+                au, av = ejes[p.eje]
+                hx, hy = V3(xu - x0, yu - y0, 0), V3(xv - x0, yv - y0, 0)
+                m = adsk.core.Matrix3D.create()   # giro rígido: si el acomodo voltea la pieza, la da vuelta
+                m.setToAlignCoordinateSystems(origen(p), au, av, au.crossProduct(av),
+                                              adsk.core.Point3D.create(x0 / 10, y0 / 10, 0), hx, hy, hx.crossProduct(hy))
+                c = tb.copy(mdf[p.nombre])
+                tb.transform(c, m)
+                b = oc.component.bRepBodies.add(c)
+                b.name = p.nombre
+                planas = [f for f in b.faces if isinstance(f.geometry, adsk.core.Plane)
+                          and abs(f.geometry.normal.z) > 0.999]
+                sk.project2([max(planas, key=lambda f: f.area)], False)   # sin vínculo: curvas normales del boceto
+            # los círculos proyectados se cambian por polígonos en el mismo boceto (ver poligono())
+            sk.isComputeDeferred = True
+            circulos = [c for c in sk.sketchCurves.sketchCircles]
+            for c in circulos:
+                cx, cy, r = c.centerSketchPoint.geometry.x * 10, c.centerSketchPoint.geometry.y * 10, c.radius * 10
+                c.deleteMe()
+                pts = [adsk.core.Point3D.create(x / 10, y / 10, 0) for x, y in poligono(cx, cy, r)]
+                lineas = sk.sketchCurves.sketchLines
+                primera = anterior = lineas.addByTwoPoints(pts[0], pts[1])
+                for q in pts[2:]:
+                    anterior = lineas.addByTwoPoints(anterior.endSketchPoint, q)
+                lineas.addByTwoPoints(anterior.endSketchPoint, primera.startSketchPoint)
+            sk.isComputeDeferred = False
+            sk.saveAsDXF(os.path.join(CARPETA, 'laser', nombre + '.dxf'))
+            print('círculos a polígonos en el boceto:', len(circulos), '| quedan círculos:', sk.sketchCurves.sketchCircles.count)
+            oc.isLightBulbOn = False
+            print('DXF de Fusion:', nombre, sk.sketchCurves.count, 'curvas')
+
+    laser_fusion()
+
     # ---- piezas impresas ----
     oc_imp = componente('Impresas')
     impresas = {}
@@ -431,6 +573,25 @@ def fusion():
            cyl((0, CANO_Y, -26), (0, CANO_Y - 15, -26), 3.0))
     impresas['cano'] = agregar(oc_imp, cano, 'cano', AZUL)
 
+    def case_real():
+        """Importa el case de verdad (diseno/carcasa/stl/ensamble.f3d) y lo pone en su lugar en la fachada.
+        Se importa desde una copia temporal: Fusion deja una carpeta _XRef_ junto al archivo que importa."""
+        ruta = os.path.join(CARPETA, '..', 'carcasa', 'stl', 'ensamble.f3d')
+        if not os.path.exists(ruta):
+            return None
+        import shutil, tempfile
+        tmp = tempfile.mkdtemp()
+        copia = os.path.join(tmp, 'ensamble.f3d')
+        shutil.copy(ruta, copia)
+        im = app.importManager
+        occ = im.importToTarget2(im.createFusionArchiveImportOptions(copia), root).item(0)
+        shutil.rmtree(tmp, ignore_errors=True)
+        occ.component.name = 'Case ChidoPago'
+        m = adsk.core.Matrix3D.create()        # en el case la tapa va de z -3 a 0 y el frente mira a +Z
+        m.translation = adsk.core.Vector3D.create(MODULO_X / 10, FILA_Y / 10, CASE_TAPA / 10 + 0.002)
+        occ.transform2 = m
+        return occ
+
     # ---- referencias ----
     oc_ref = componente('Referencia')
     pant = box(PANTALLA_X - PCB_W / 2, py - PCB_H / 2, z_pcb, PANTALLA_X + PCB_W / 2, py + PCB_H / 2, z_pcb + PCB_T)
@@ -441,7 +602,9 @@ def fusion():
     agregar(oc_ref, pant, 'placa pantalla', VERDE)
     agregar(oc_ref, box(PANTALLA_X - 22.2, py - 30.75, F, PANTALLA_X + 22.2, py + 30.75, z_pcb), 'cristal', OSCURO)
     mx, my = MODULO_X, FILA_Y
-    mod = agregar(oc_ref, box(mx - MOD_W / 2, my - MOD_H / 2, -MOD_D, mx + MOD_W / 2, my + MOD_H / 2, 0), 'modulo ChidoPago', BLANCO)
+    case = case_real()
+    if case is None:   # sin el ensamble de diseno/carcasa: una caja con la foto del frente
+        agregar(oc_ref, box(mx - MOD_W / 2, my - MOD_H / 2, -MOD_D, mx + MOD_W / 2, my + MOD_H / 2, 0), 'modulo ChidoPago', BLANCO)
     # monedero SR-1213: frente cromado, entrada redonda de la moneda arriba, palanca de rechazo y copa de
     # devolución abajo; cuerpo de MON_FONDO hacia atrás
     cx, cy = MONEDERO_X, FILA_Y
@@ -519,13 +682,23 @@ def fusion():
     def cuerpo_de(oc, nombre):
         return oc.component.bRepBodies.itemByName(nombre)
 
-    calcomania(oc_ref, cuerpo_de(oc_ref, 'modulo ChidoPago'), -MOD_D, 'modulo.png', MODULO_X, FILA_Y, MOD_W, MOD_H)
+    if case is None:
+        calcomania(oc_ref, cuerpo_de(oc_ref, 'modulo ChidoPago'), -MOD_D, 'modulo.png', MODULO_X, FILA_Y, MOD_W, MOD_H)
+    else:   # la pantalla de inicio (QR) dentro de la ventana del case, que atraviesa la cara de 3 mm
+        vx, vy, vw, vh = MODULO_X, FILA_Y + CASE_VENTANA_DY, CASE_PANTALLA[0], CASE_PANTALLA[1]
+        img = agregar(oc_ref, box(vx - vw / 2, vy - vh / 2, -(CASE_TAPA + CASE_FONDO) + 1.0, vx + vw / 2, vy + vh / 2,
+                                  -(CASE_TAPA + CASE_FONDO) + 1.5), 'pantalla modulo', BLANCO)
+        textura(img, 'pantalla_modulo.png', vx - vw / 2, vy + vh / 2, vw, vh)
 
     # ---- revisión de choques entre piezas reales ----
     cuerpos = [oc_mdf.bRepBodies.item(i) for i in range(oc_mdf.bRepBodies.count)] \
         + [oc_imp.bRepBodies.item(i) for i in range(oc_imp.bRepBodies.count)] \
         + [oc_ref.bRepBodies.item(i) for i in range(oc_ref.bRepBodies.count)]
     n_reales = oc_mdf.bRepBodies.count + oc_imp.bRepBodies.count
+    if case is not None:   # las piezas visibles del case también cuentan como referencia
+        for o in [case] + [x for x in root.allOccurrences if x.fullPathName.startswith(case.name + '+')]:
+            if o.isVisible:
+                cuerpos += [c for c in o.bRepBodies if c.isVisible]
     choques = []
     for i, a in enumerate(cuerpos[:n_reales]):
         for b in cuerpos[i + 1:]:

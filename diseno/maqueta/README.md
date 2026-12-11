@@ -1,12 +1,12 @@
 # Maqueta compacta (para grabar de frente)
 
-Fachada de 26 × 38 cm sobre una base de 20 cm de fondo, abierta por detrás. MDF de **3 mm**, 2 hojas de 60 × 40 cm: la 1 lleva las dos capas de la fachada y la 2 la base y los apoyos.
+Fachada de 26 × 38 cm sobre una base de 20 cm de fondo, abierta por detrás. MDF de **2.5 mm**, 2 hojas de 60 × 40 cm: la 1 lleva las dos capas de la fachada y la 2 la base y los apoyos.
 Todo sale de `maqueta.py` (cambia las medidas arriba y vuelve a ejecutar).
 
 ## Antes de cortar, mide
 | Qué | Variable | Supuesto |
 |---|---|---|
-| Grosor del MDF | `T` | 3 mm |
+| Grosor del MDF | `T` | 2.5 mm (mide el real: las ranuras miden `T`) |
 | Rosca de los botones | `BOTON_D` | 28 mm |
 | Manguera (solo con bomba) | `MANGUERA_D` | 8.2 mm |
 
@@ -29,7 +29,7 @@ directo (necesita un divisor o un opto).
 Selector en **N.O.** (en N.C. da pulsos sin parar) y velocidad en **medium**.
 
 ## Archivos
-- Corte: `laser/hoja1.dxf` y `hoja2.dxf`, unidades en mm, todas las líneas son de corte.
+- Corte: `laser/todas_las_piezas.dxf`, todas las piezas juntas en **78.6 × 38 cm** (3 mm entre piezas; los soportes encajados por la diagonal), escala 1:1 en mm. Si solo hay hojas de 60 × 40 cm, usa `hoja1.dxf` y `hoja2.dxf`. Todas las líneas son de corte. Los DXF los escribe **Fusion** (al correr `maqueta.py` desde Fusion), proyectando las caras reales de los paneles; con `python3 maqueta.py` solo salen los SVG y unos DXF de respaldo.
 - Adhesivo: `arte/arte_frontal.pdf`, tabloide, **al 100 %**.
 - Impresión: `stl/barra_pantalla` (×2, necesarias), `marco_pantalla` (acabado), `cano` (solo con bomba).
 

@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="260mm" height="377mm" viewBox="0 0 260 377" font-family="Inter, Helvetica, Arial" text-anchor="middle">
-<rect width="260" height="377" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="260mm" height="377.5mm" viewBox="0 0 260 377.5" font-family="Inter, Helvetica, Arial" text-anchor="middle">
+<rect width="260" height="377.5" fill="#FFFFFF"/>
 <rect width="260" height="48" fill="#0277BD"/>
-<rect x="55" y="200" width="150" height="169" rx="12" fill="#E3F2FB"/>
+<rect x="55" y="200" width="150" height="169.5" rx="12" fill="#E3F2FB"/>
 <text x="130" y="27" font-size="23" font-weight="800" fill="#FFFFFF">Agua purificada</text>
 <text x="130" y="41" font-size="8" font-weight="600" fill="#FFFFFF">Autoservicio · Paga con CoDi o monedas</text>
 <text x="128" y="60.5" font-size="6.5" font-weight="700" fill="#4A5A67">TU CRÉDITO</text>
@@ -9,7 +9,7 @@
 <text x="107" y="201" font-size="5" font-weight="600" fill="#4A5A67">Garrafón 20 L</text>
 <text x="149" y="194" font-size="12" font-weight="800" fill="#10212E">$8</text>
 <text x="149" y="201" font-size="5" font-weight="600" fill="#4A5A67">Medio 10 L</text>
-<text x="130" y="369" font-size="4.5" font-weight="500" fill="#4A5A67">Maqueta de demostración</text>
+<text x="130" y="369.5" font-size="4.5" font-weight="500" fill="#4A5A67">Maqueta de demostración</text>
 <g fill="none" stroke="#B9C6D0" stroke-width="0.3">
 <circle cx="107" cy="165" r="14"/>
 <circle cx="149" cy="165" r="14"/>
