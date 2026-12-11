@@ -30,4 +30,4 @@ Verás las ventas del día, la lista de pagos, el estado del módulo y la person
 
 ## Si algo no responde
 
-Los cobros de la página marcados como prueba son del técnico y no pasan por pey. Para pedir una demostración en vivo, escribe a **[contacto]**.
+Los cobros de la página marcados como prueba son del técnico y no pasan por pey. Para pedir una demostración en vivo, escribe a **carlos.bernalestrella@gmail.com**.
