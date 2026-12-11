@@ -34,3 +34,36 @@ String dayLabel(DateTime t, {DateTime? now}) {
   if (diff == 1) return 'AYER';
   return '${day.day} ${_months[day.month - 1]}';
 }
+
+const _weekdays = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+const _monthsFull = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+String _cap(String s) => s[0].toUpperCase() + s.substring(1);
+int _h12(DateTime t) => t.hour % 12 == 0 ? 12 : t.hour % 12;
+
+/// "Lunes 7".
+String dayName(DateTime t) {
+  final l = t.toLocal();
+  return '${_cap(_weekdays[l.weekday - 1])} ${l.day}';
+}
+
+/// "Lun 7".
+String dayShort(DateTime t) {
+  final l = t.toLocal();
+  return '${_cap(_weekdays[l.weekday - 1]).substring(0, 3)} ${l.day}';
+}
+
+/// "Lunes 7 de diciembre".
+String dayLong(DateTime t) {
+  final l = t.toLocal();
+  return '${dayName(l)} de ${_monthsFull[l.month - 1]}';
+}
+
+/// "10:00" (de 1 a 12, sin am/pm).
+String hourMin(DateTime t) => '${_h12(t.toLocal())}:${t.toLocal().minute.toString().padLeft(2, '0')}';
+
+/// "10 a 12", "12 a 2".
+String windowShort(DateTime s, DateTime e) => '${_h12(s.toLocal())} a ${_h12(e.toLocal())}';
+
+/// "10:00 a 12:00".
+String windowLong(DateTime s, DateTime e) => '${hourMin(s)} a ${hourMin(e)}';

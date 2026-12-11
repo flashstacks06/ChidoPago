@@ -26,7 +26,7 @@ class AuthScaffold extends StatelessWidget {
           Padding(
             padding: EdgeInsets.fromLTRB(24, 20, 24, 24 + MediaQuery.of(context).padding.bottom),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Semantics(header: true, child: Text(title, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.3))),
+              Semantics(header: true, child: Text(title, style: Txt.title)),
               const SizedBox(height: 20),
               ...children,
               if (footnote != null) ...[
@@ -52,12 +52,10 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.of(context).padding.top;
-    return ClipPath(
-      clipper: _WaveClipper(),
-      child: Container(
+    return Container(
         width: double.infinity,
-        color: C.accent,
-        padding: EdgeInsets.fromLTRB(24, top + (compact ? 12 : 36), 24, compact ? 44 : 64),
+        color: C.panel,
+        padding: EdgeInsets.fromLTRB(24, top + (compact ? 12 : 36), 24, compact ? 24 : 36),
         child: compact
             ? Row(mainAxisSize: MainAxisSize.min, children: const [
                 BrandMark(size: 44),
@@ -71,7 +69,6 @@ class _Header extends StatelessWidget {
                 SizedBox(height: 6),
                 Text('Cobra con CoDi en tu purificadora', style: TextStyle(fontSize: 14, color: Color(0xFFD6ECFA))),
               ]),
-      ),
     );
   }
 }
@@ -83,23 +80,10 @@ class _Wordmark extends StatelessWidget {
   Widget build(BuildContext context) => Text.rich(
         TextSpan(children: [
           const TextSpan(text: 'Chido', style: TextStyle(color: Colors.white)),
-          TextSpan(text: 'Pago', style: TextStyle(color: Colors.white.withValues(alpha: .72))),
+          const TextSpan(text: 'Pago', style: TextStyle(color: C.coin)),
         ]),
         style: TextStyle(fontSize: size, fontWeight: FontWeight.w800, letterSpacing: -0.5),
       );
-}
-
-class _WaveClipper extends CustomClipper<Path> {
-  @override
-  Path getClip(Size s) => Path()
-    ..lineTo(0, s.height - 22)
-    ..quadraticBezierTo(s.width * .25, s.height + 2, s.width * .5, s.height - 16)
-    ..quadraticBezierTo(s.width * .75, s.height - 34, s.width, s.height - 12)
-    ..lineTo(s.width, 0)
-    ..close();
-
-  @override
-  bool shouldReclip(_WaveClipper old) => false;
 }
 
 class LabeledField extends StatefulWidget {
@@ -120,7 +104,7 @@ class _LabeledFieldState extends State<LabeledField> {
   late bool _hidden = widget.obscure;
 
   OutlineInputBorder _border(Color c, [double w = 1]) =>
-      OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c, width: w));
+      OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: c, width: w));
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -172,7 +156,7 @@ class PrimaryButton extends StatelessWidget {
           style: FilledButton.styleFrom(
             backgroundColor: C.accent,
             disabledBackgroundColor: C.accent.withValues(alpha: .6),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
           child: busy
               ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
@@ -201,7 +185,7 @@ mixin SubmitState<T extends StatefulWidget> on State<T> {
           padding: const EdgeInsets.only(bottom: 16),
           child: Container(
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: C.warnBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: C.warnBorder)),
+            decoration: BoxDecoration(color: C.warnBg, borderRadius: BorderRadius.circular(10), border: Border.all(color: C.warnBorder)),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Icon(Icons.error_outline, size: 18, color: C.warn),
               const SizedBox(width: 8),

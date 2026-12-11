@@ -4,21 +4,60 @@ import '../data/models.dart';
 import '../state/app_state.dart';
 import 'theme.dart';
 
-/// Tarjeta con borde, como en los diseños (blanca en claro, superficie azulada en oscuro).
+/// Recuadro con borde fino (radio 10, el mismo de botones y campos).
 class Box extends StatelessWidget {
   const Box({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.color, this.borderColor});
   final Widget child;
   final EdgeInsets padding;
-  final Color? color, borderColor;
+  final Color? color;
+  final Color? borderColor;
   @override
   Widget build(BuildContext context) => Container(
         padding: padding,
-        decoration: BoxDecoration(
-          color: color ?? C.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: borderColor ?? C.border),
-        ),
+        decoration: BoxDecoration(color: color ?? C.surface, borderRadius: BorderRadius.circular(10), border: Border.all(color: borderColor ?? C.border)),
         child: child,
+      );
+}
+
+/// Luz de estado de un módulo: verde con halo si está en línea, aro gris si no.
+class Led extends StatelessWidget {
+  const Led({super.key, required this.on, this.color});
+  final bool on;
+  final Color? color;
+  @override
+  Widget build(BuildContext context) {
+    final c = color ?? (on ? C.ok : C.gray);
+    return ExcludeSemantics(
+      child: Container(
+        width: 10,
+        height: 10,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: on ? c : Colors.transparent,
+          border: on ? null : Border.all(color: c, width: 2),
+          boxShadow: on ? [BoxShadow(color: c.withValues(alpha: .22), spreadRadius: 4)] : null,
+        ),
+      ),
+    );
+  }
+}
+
+/// Sello a mano alzada, como el que se pone en un ticket: "POR RESOLVER".
+class Stamp extends StatelessWidget {
+  const Stamp(this.text, {super.key, required this.color, this.size = 11, this.angle = -.07});
+  final String text;
+  final Color color;
+  final double size;
+  final double angle;
+  @override
+  Widget build(BuildContext context) => Transform.rotate(
+        angle: angle,
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: size * .55, vertical: size * .1),
+          decoration: BoxDecoration(border: Border.all(color: color, width: size > 14 ? 3 : 2), borderRadius: BorderRadius.circular(size > 14 ? 5 : 3)),
+          child: Text(text.toUpperCase(),
+              style: TextStyle(fontSize: size, fontWeight: FontWeight.w800, color: color, letterSpacing: size * .06, fontVariations: const [FontVariation('wdth', 75), FontVariation('wght', 800)])),
+        ),
       );
 }
 
@@ -37,49 +76,9 @@ extension PayStatusUi on PayStatus {
         PayStatus.pagada || PayStatus.acreditada => C.link,
         _ => C.ok,
       };
-  Color get bg => switch (this) {
-        PayStatus.porResolver => C.warnBg,
-        PayStatus.reembolsada => C.divider,
-        PayStatus.pagada || PayStatus.acreditada => C.accentSoft,
-        _ => C.okBg,
-      };
-  IconData get icon => switch (this) {
-        PayStatus.porResolver => Icons.priority_high_rounded,
-        PayStatus.reembolsada => Icons.undo_rounded,
-        PayStatus.pagada || PayStatus.acreditada => Icons.bolt_rounded,
-        PayStatus.entregadaManual => Icons.back_hand_outlined,
-        PayStatus.entregada => Icons.water_drop_rounded,
-      };
 
   /// El caso normal (entregado) no necesita etiqueta en las listas.
   bool get isRoutine => this == PayStatus.entregada;
-}
-
-class StatusChip extends StatelessWidget {
-  const StatusChip(this.status, {super.key});
-  final PayStatus status;
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-        decoration: BoxDecoration(color: status.bg, borderRadius: BorderRadius.circular(20)),
-        child: Text(status.label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: status.fg)),
-      );
-}
-
-/// Ícono redondo con el estado del pago (el color nunca va solo: lleva ícono y etiqueta).
-class StatusIcon extends StatelessWidget {
-  const StatusIcon(this.status, {super.key, this.size = 40});
-  final PayStatus status;
-  final double size;
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(color: status.bg, shape: BoxShape.circle),
-          child: Icon(status.icon, size: size * .48, color: status.fg),
-        ),
-      );
 }
 
 /// Título grande de las pestañas, con algo opcional a la derecha.
@@ -90,12 +89,12 @@ class PageTitle extends StatelessWidget {
   final Widget? trailing;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 18),
+        padding: const EdgeInsets.only(top: 14, bottom: 14),
         child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Semantics(header: true, child: Text(text, style: Txt.title)),
-              if (subtitle != null) ...[const SizedBox(height: 4), Text(subtitle!, style: Txt.body2)],
+              if (subtitle != null) ...[const SizedBox(height: 6), Text(subtitle!, style: Txt.body2)],
             ]),
           ),
           ?trailing,
@@ -103,70 +102,65 @@ class PageTitle extends StatelessWidget {
       );
 }
 
-/// Barra superior de las pantallas de detalle: botón de volver redondo y título.
+/// Barra superior de las pantallas de detalle: flecha de volver y título.
 class DetailHeader extends StatelessWidget {
-  const DetailHeader({super.key, required this.title, this.subtitle, this.status});
+  const DetailHeader({super.key, required this.title, this.status, this.color});
   final String title;
-  final String? subtitle;
+
+  /// Línea de estado bajo el título (por ejemplo, la luz y "En línea").
   final Widget? status;
+  final Color? color;
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 18),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          Material(
-            color: C.surface,
-            shape: CircleBorder(side: BorderSide(color: C.border)),
-            child: IconButton(onPressed: () => Navigator.of(context).maybePop(), icon: Icon(Icons.arrow_back_rounded, size: 22, color: C.text), tooltip: 'Volver'),
+  Widget build(BuildContext context) {
+    final fg = color ?? C.text;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        InkWell(
+          onTap: () => Navigator.of(context).maybePop(),
+          borderRadius: BorderRadius.circular(22),
+          child: Semantics(
+            button: true,
+            label: 'Volver',
+            excludeSemantics: true,
+            child: SizedBox(
+              height: 48,
+              child: Row(children: [
+                Icon(Icons.chevron_left_rounded, size: 34, color: fg),
+                const SizedBox(width: 4),
+                Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.2, color: fg))),
+              ]),
+            ),
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Semantics(header: true, child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.4, height: 1.15))),
-              if (subtitle != null) ...[const SizedBox(height: 2), Text(subtitle!, style: TextStyle(fontSize: 13, color: C.text2))],
-              if (status != null) ...[const SizedBox(height: 6), status!],
-            ]),
-          ),
-        ]),
-      );
+        ),
+        if (status != null) Padding(padding: const EdgeInsets.only(left: 38), child: status),
+      ]),
+    );
+  }
 }
 
-/// Píldora de estado con punto: "En línea", "Sin internet"…
-class Pill extends StatelessWidget {
-  const Pill({super.key, required this.text, required this.fg, required this.bg, this.icon});
-  final String text;
-  final Color fg, bg;
-  final IconData? icon;
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.fromLTRB(8, 4, 10, 4),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (icon != null) Icon(icon, size: 13, color: fg) else Container(width: 7, height: 7, decoration: BoxDecoration(color: fg, shape: BoxShape.circle)),
-          const SizedBox(width: 6),
-          Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: fg))),
-        ]),
-      );
-}
-
-/// Fila clave–valor dentro de una tarjeta.
+/// Fila clave–valor con línea fina debajo.
 class FactRow extends StatelessWidget {
-  const FactRow(this.k, this.v, {super.key, this.icon, this.divider = false, this.trailing, this.valueStyle});
+  const FactRow(this.k, this.v, {super.key, this.divider = true, this.trailing, this.onTap, this.valueStyle, this.keyColor});
   final String k, v;
-  final IconData? icon;
   final bool divider;
   final Widget? trailing;
+  final VoidCallback? onTap;
   final TextStyle? valueStyle;
+  final Color? keyColor;
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(border: divider ? Border(bottom: BorderSide(color: C.divider)) : null),
-        child: Row(children: [
-          if (icon != null) ...[Icon(icon, size: 19, color: C.text2), const SizedBox(width: 12)],
-          Text(k, style: TextStyle(fontSize: 14, color: C.text2)),
-          const SizedBox(width: 12),
-          Expanded(child: Text(v, textAlign: TextAlign.right, style: valueStyle ?? const TextStyle(fontSize: 14, fontWeight: FontWeight.w700))),
-          if (trailing != null) ...[const SizedBox(width: 8), trailing!],
-        ]),
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 15),
+          decoration: BoxDecoration(border: divider ? Border(bottom: BorderSide(color: C.border)) : null),
+          child: Row(children: [
+            Text(k, style: TextStyle(fontSize: 15, color: keyColor ?? C.text2)),
+            const SizedBox(width: 12),
+            Expanded(child: Text(v, textAlign: TextAlign.right, style: valueStyle ?? const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, fontFeatures: tabular))),
+            if (trailing != null) ...[const SizedBox(width: 6), trailing!],
+          ]),
+        ),
       );
 }
 
@@ -255,29 +249,24 @@ class BankCard extends StatelessWidget {
     };
     final ok = status == BankStatus.active;
     return Material(
-      color: ok ? C.surface : C.warnBg,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: ok ? C.border : C.warnBorder)),
+      color: ok ? C.surface : C.coin,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: BorderSide(color: ok ? C.border : C.coin)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(color: ok ? C.okBg : C.warn.withValues(alpha: .14), borderRadius: BorderRadius.circular(13)),
-              child: Icon(ok ? Icons.account_balance_rounded : Icons.account_balance_outlined, size: 21, color: ok ? C.ok : C.warn),
-            ),
-            const SizedBox(width: 12),
+            Icon(ok ? Icons.account_balance_rounded : Icons.account_balance_outlined, size: 24, color: ok ? C.ok : C.ink),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                Text(title, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: ok ? C.text : C.ink)),
                 const SizedBox(height: 1),
-                Text(detail, style: TextStyle(fontSize: 12.5, color: C.text2)),
+                Text(detail, style: TextStyle(fontSize: 13, color: ok ? C.text2 : C.ink)),
               ]),
             ),
-            Icon(Icons.chevron_right_rounded, color: C.text2),
+            Icon(Icons.chevron_right_rounded, color: ok ? C.text2 : C.ink),
           ]),
         ),
       ),

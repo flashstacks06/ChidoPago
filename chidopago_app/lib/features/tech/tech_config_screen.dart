@@ -176,27 +176,46 @@ class _TechConfigScreenState extends State<TechConfigScreen> with SubmitState {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        body: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(12, 12, 20, 24),
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            children: [
-              Row(children: [
-                IconButton(onPressed: () => context.pop(), icon: const Icon(Icons.chevron_left, size: 28), tooltip: 'Volver'),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(widget.module.name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-                    Text(_session != null ? 'Conectado por Bluetooth' : (_connectError != null ? 'Sin conexión' : 'Conectando…'),
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _session != null ? C.ok : C.text2)),
+  Widget build(BuildContext context) {
+    final linked = _session != null;
+    return Scaffold(
+      backgroundColor: C.techBg,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          children: [
+            InkWell(
+              onTap: () => context.pop(),
+              child: Semantics(
+                button: true,
+                label: 'Volver',
+                excludeSemantics: true,
+                child: SizedBox(
+                  height: 44,
+                  child: Row(children: [
+                    Icon(Icons.chevron_left_rounded, size: 34, color: C.text),
+                    const SizedBox(width: 6),
+                    Expanded(child: Text(widget.module.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.2))),
                   ]),
                 ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 34, top: 2),
+              child: Row(children: [
+                Led(on: linked, color: linked ? C.techBlue : C.gray),
+                const SizedBox(width: 12),
+                Flexible(child: Text(linked ? 'Conectado por Bluetooth' : (_connectError != null ? 'Sin conexión' : 'Conectando…'), style: TextStyle(fontSize: 14, color: C.text2))),
               ]),
-              Padding(padding: const EdgeInsets.only(left: 8, top: 10), child: _body()),
-            ],
-          ),
+            ),
+            const SizedBox(height: 18),
+            _body(),
+          ],
         ),
-      );
+      ),
+    );
+  }
 
   Widget _body() {
     if (_connectError != null) {
@@ -210,29 +229,46 @@ class _TechConfigScreenState extends State<TechConfigScreen> with SubmitState {
 
     if (!_verified) return _verify();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _Note(icon: Icons.check, color: C.ok, bg: C.okBg, title: 'Código verificado', detail: 'Coincide con la pantalla: ${formatCode(_session!.code)}'),
-      const SizedBox(height: 14),
-      Box(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Wi-Fi del negocio', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(color: const Color(0xFF133524), border: Border.all(color: const Color(0xFF1F5A3A)), borderRadius: BorderRadius.circular(10)),
+        child: Row(children: [
+          Icon(Icons.check_circle_rounded, color: C.ok, size: 24),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Código verificado', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              Text.rich(TextSpan(children: [
+                const TextSpan(text: 'Coincide con la pantalla: '),
+                TextSpan(text: formatCode(_session!.code), style: TextStyle(fontWeight: FontWeight.w700, color: C.text, letterSpacing: 1, fontFeatures: tabular)),
+              ]), style: TextStyle(fontSize: 13, color: C.text2)),
+            ]),
+          ),
+        ]),
+      ),
+      const SizedBox(height: 22),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Wi-Fi del negocio', style: Txt.section),
           const SizedBox(height: 4),
-          Text('Estas son las redes que ve el módulo (solo 2.4 GHz). Elige una y escribe su contraseña.', style: TextStyle(fontSize: 12, color: C.text2, height: 1.35)),
-          const SizedBox(height: 14),
+          Text('Estas son las redes que ve el módulo, solo 2.4 GHz. Elige una y escribe su contraseña.', style: Txt.body2),
+          const SizedBox(height: 8),
           _networkPicker(),
           if (_manual || (_picked?.secured ?? true)) LabeledField(label: 'Contraseña de la red', controller: _pass, obscure: true, onSubmit: _send),
           errorText(),
-          PrimaryButton(label: _sent ? 'Enviar de nuevo' : 'Enviar al módulo', busy: busy, onPressed: _send),
-        ]),
+          const SizedBox(height: 14),
+          _TechButton(label: _sent ? 'Enviar de nuevo' : 'Enviar al módulo', busy: busy, onPressed: _send),
+        ],
       ),
       if (_sent && _state != null) ...[const SizedBox(height: 14), _Status(state: _state!, unlinked: _info?.unlinked ?? false)],
       if (_info?.unlinked ?? false) ...[
         const SizedBox(height: 14),
-        Box(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Vincular a un negocio', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 12),
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Vincular a un negocio', style: Txt.section),
             const SizedBox(height: 4),
-            Text('Este módulo es nuevo. Primero envía el Wi-Fi (arriba); luego escribe el número de negocio del dueño. El módulo recibe su propia clave del servidor y solo se podrá vincular otra vez desde el modo técnico.',
-                style: TextStyle(fontSize: 12, color: C.text2, height: 1.35)),
+            Text('Escribe el número de negocio del dueño. El módulo recibe su propia clave del servidor.', style: Txt.body2),
             const SizedBox(height: 14),
             LabeledField(label: 'Número de negocio (CP-12345)', controller: _business, onSubmit: _link),
             if (_linkSent)
@@ -242,9 +278,8 @@ class _TechConfigScreenState extends State<TechConfigScreen> with SubmitState {
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.ok)),
               ),
             errorText(),
-            PrimaryButton(label: _linkSent ? 'Vincular de nuevo' : 'Vincular', busy: busy, onPressed: _link),
-          ]),
-        ),
+            _TechButton(label: _linkSent ? 'Vincular de nuevo' : 'Vincular', busy: busy, onPressed: _link),
+        ]),
       ],
       const SizedBox(height: 14),
       CoinEditor(load: _session!.readCoin, save: _saveCoin),
@@ -268,8 +303,8 @@ class _TechConfigScreenState extends State<TechConfigScreen> with SubmitState {
     }
     final nets = _networks;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Expanded(child: Text('Redes cerca del módulo', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.text2))),
           if (_scanning)
@@ -297,7 +332,7 @@ class _TechConfigScreenState extends State<TechConfigScreen> with SubmitState {
             Text('Código de vinculación', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.text2)),
             const SizedBox(height: 8),
             Semantics(label: 'Código ${formatCode(_session!.code).replaceAll(' ', '').split('').join(' ')}', excludeSemantics: true,
-                child: Text(formatCode(_session!.code), style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800, fontFamily: 'monospace', letterSpacing: 2))),
+                child: Text(formatCode(_session!.code), style: Txt.money(44, color: C.coin, ls: 3))),
             const SizedBox(height: 10),
             Text('¿Es el mismo código que ves en la pantalla del módulo?', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: C.text2, height: 1.35)),
           ]),
@@ -305,13 +340,13 @@ class _TechConfigScreenState extends State<TechConfigScreen> with SubmitState {
         const SizedBox(height: 14),
         SizedBox(height: 52, child: FilledButton(
           onPressed: () => setState(() => _verified = true),
-          style: FilledButton.styleFrom(backgroundColor: C.accent, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+          style: FilledButton.styleFrom(backgroundColor: C.coin, foregroundColor: C.ink, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
           child: const Text('Sí, coincide', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
         )),
         const SizedBox(height: 10),
         SizedBox(height: 48, child: OutlinedButton(
           onPressed: () => context.pop(),
-          style: OutlinedButton.styleFrom(side: BorderSide(color: C.border2), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+          style: OutlinedButton.styleFrom(side: BorderSide(color: C.border2), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
           child: Text('No coincide · volver', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: C.warn)),
         )),
       ]);
@@ -330,23 +365,39 @@ class _NetworkTile extends StatelessWidget {
         excludeSemantics: true,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
           child: Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: selected ? C.accentSoft : Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: selected ? C.link : C.border2, width: selected ? 2 : 1),
-            ),
+            height: 54,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(color: selected ? C.techSurface : null, border: Border(bottom: BorderSide(color: C.techLine))),
             child: Row(children: [
-              Icon([Icons.network_wifi_1_bar, Icons.network_wifi_1_bar, Icons.network_wifi_2_bar, Icons.network_wifi_3_bar, Icons.wifi][n.bars], size: 22, color: selected ? C.link : C.text2),
+              Container(
+                width: 20,
+                height: 20,
+                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: selected ? C.coin : const Color(0xFF35566A), width: selected ? 6 : 2)),
+              ),
               const SizedBox(width: 12),
-              Expanded(child: Text(n.ssid, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: selected ? FontWeight.w700 : FontWeight.w600))),
-              if (n.secured) Icon(Icons.lock_outline, size: 16, color: C.text2),
-              if (selected) ...[const SizedBox(width: 8), Icon(Icons.check_circle, size: 20, color: C.link)],
+              Expanded(child: Text(n.ssid, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: selected ? FontWeight.w700 : FontWeight.w500))),
+              Icon([Icons.network_wifi_1_bar, Icons.network_wifi_1_bar, Icons.network_wifi_2_bar, Icons.network_wifi_3_bar, Icons.wifi][n.bars], size: 22, color: C.text2),
+              if (n.secured) ...[const SizedBox(width: 10), Icon(Icons.lock_outline, size: 18, color: C.text2)],
             ]),
           ),
+        ),
+      );
+}
+
+/// Botón principal del taller: amarillo con texto oscuro.
+class _TechButton extends StatelessWidget {
+  const _TechButton({required this.label, required this.busy, required this.onPressed});
+  final String label;
+  final bool busy;
+  final VoidCallback onPressed;
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 54,
+        child: FilledButton(
+          onPressed: busy ? null : onPressed,
+          style: FilledButton.styleFrom(backgroundColor: C.coin, foregroundColor: C.ink, disabledBackgroundColor: C.coin.withValues(alpha: .4), textStyle: const TextStyle(fontFamily: 'Archivo', fontSize: 17, fontWeight: FontWeight.w700)),
+          child: busy ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: C.ink)) : Text(label),
         ),
       );
 }
@@ -382,7 +433,7 @@ class _Note extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           spinner
               ? SizedBox(width: 24, height: 24, child: Padding(padding: const EdgeInsets.all(3), child: CircularProgressIndicator(strokeWidth: 2.4, color: color)))

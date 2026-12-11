@@ -166,4 +166,51 @@ class FakeRepo implements Repo {
     resolved[folio] = how == Resolution.entregado ? PayStatus.entregadaManual : PayStatus.reembolsada;
     return (await payment(folio)).payment;
   }
+
+  // --- Citas ---
+  final List<Appointment> appts = [];
+  @override
+  Future<List<Appointment>> appointments() async => List.of(appts);
+  @override
+  Future<Appointment> appointment(String id) async => appts.firstWhere((a) => a.id == id);
+  @override
+  Future<Appointment> createAppointment({required String moduleId, required String problem, String? details, required DateTime start, required DateTime end, String? replaces}) async {
+    final a = Appointment(
+      id: 'a${appts.length + 1}',
+      moduleId: moduleId,
+      moduleName: 'Sucursal Centro',
+      businessName: 'Purificadora Lupita',
+      problem: problem,
+      details: details ?? '',
+      windowStart: start,
+      windowEnd: end,
+      status: 'ASIGNADA',
+      createdAt: DateTime.now(),
+      assignedAt: DateTime.now(),
+      acceptBy: DateTime.now().add(const Duration(minutes: 20)),
+      techName: 'Mario López',
+    );
+    appts.add(a);
+    return a;
+  }
+
+  @override
+  Future<Appointment> resolveAppointment(String id) async {
+    final a = appts.firstWhere((x) => x.id == id);
+    final r = Appointment(id: a.id, moduleId: a.moduleId, moduleName: a.moduleName, businessName: a.businessName, problem: a.problem, windowStart: a.windowStart, windowEnd: a.windowEnd, status: 'RESUELTA', createdAt: a.createdAt, techName: a.techName);
+    appts[appts.indexOf(a)] = r;
+    return r;
+  }
+
+  @override
+  Future<List<Appointment>> techAppointments() async => [for (final a in appts) if (a.open) a];
+  final accepted = <String>[];
+  @override
+  Future<Appointment> acceptAppointment(String id) async {
+    accepted.add(id);
+    final a = appts.firstWhere((x) => x.id == id);
+    final r = Appointment(id: a.id, moduleId: a.moduleId, moduleName: a.moduleName, businessName: a.businessName, problem: a.problem, windowStart: a.windowStart, windowEnd: a.windowEnd, status: 'ACEPTADA', createdAt: a.createdAt, acceptedAt: DateTime.now(), techName: a.techName);
+    appts[appts.indexOf(a)] = r;
+    return r;
+  }
 }

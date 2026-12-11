@@ -67,10 +67,10 @@ flutter:
   uses-material-design: true
 
   fonts:
-    # Inter (SIL OFL 1.1, ver assets/fonts/OFL.txt). Fuente variable: un solo archivo con todos los pesos.
-    - family: Inter
+    # Archivo (SIL OFL 1.1, ver assets/fonts/OFL-Archivo.txt). Fuente variable: un solo archivo con todos los pesos y anchos.
+    - family: Archivo
       fonts:
-        - asset: assets/fonts/Inter.ttf
+        - asset: assets/fonts/Archivo.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

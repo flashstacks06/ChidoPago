@@ -18,6 +18,12 @@ abstract class Repo {
   Future<PaymentDetail> payment(int folio);
   Future<Payment> resolvePayment(int folio, Resolution how);
 
+  // --- Citas ---
+  Future<List<Appointment>> appointments();
+  Future<Appointment> appointment(String id);
+  Future<Appointment> createAppointment({required String moduleId, required String problem, String? details, required DateTime start, required DateTime end, String? replaces});
+  Future<Appointment> resolveAppointment(String id);
+
   /// Cuenta de banco del negocio: su avance en pey y su registro.
   Future<BankAccount> bank();
   Future<BankAccount> registerBank({required String holder, required String clabe, required bool isBusiness, String? taxId});
@@ -49,6 +55,10 @@ abstract class Repo {
 
   /// El servidor deja de acreditar al módulo y le quita su clave. El historial se conserva.
   Future<void> unlinkModule(String moduleId);
+
+  /// Citas asignadas al técnico y aceptar una.
+  Future<List<Appointment>> techAppointments();
+  Future<Appointment> acceptAppointment(String id);
 }
 
 class ApiRepo implements Repo {
@@ -109,6 +119,27 @@ class ApiRepo implements Repo {
   @override
   Future<Payment> resolvePayment(int folio, Resolution how) async =>
       Payment.fromJson(await _api.post('/me/payments/$folio/resolve', {'action': how.api}));
+
+  @override
+  Future<List<Appointment>> appointments() async => [for (final a in await _api.get('/me/appointments') as List) Appointment.fromJson(a as Map<String, dynamic>)];
+  @override
+  Future<Appointment> appointment(String id) async => Appointment.fromJson(await _api.get('/me/appointments/$id'));
+  @override
+  Future<Appointment> createAppointment({required String moduleId, required String problem, String? details, required DateTime start, required DateTime end, String? replaces}) async =>
+      Appointment.fromJson(await _api.post('/me/appointments', {
+        'moduleId': moduleId,
+        'problem': problem,
+        if (details != null && details.isNotEmpty) 'details': details,
+        'windowStart': start.toUtc().toIso8601String(),
+        'windowEnd': end.toUtc().toIso8601String(),
+        'replaces': ?replaces,
+      }));
+  @override
+  Future<Appointment> resolveAppointment(String id) async => Appointment.fromJson(await _api.post('/me/appointments/$id/resolve', {}));
+  @override
+  Future<List<Appointment>> techAppointments() async => [for (final a in await _api.get('/tech/appointments') as List) Appointment.fromJson(a as Map<String, dynamic>)];
+  @override
+  Future<Appointment> acceptAppointment(String id) async => Appointment.fromJson(await _api.post('/tech/appointments/$id/accept', {}));
 
   @override
   Future<BankAccount> bank() async => BankAccount.fromJson(await _api.get('/me/bank'));

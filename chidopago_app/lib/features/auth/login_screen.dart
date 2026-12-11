@@ -35,11 +35,11 @@ class _LoginScreenState extends State<LoginScreen> with SubmitState {
           for (final a in context.app.accounts)
             Container(
               margin: const EdgeInsets.only(bottom: 8),
-              decoration: BoxDecoration(border: Border.all(color: C.border2), borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(border: Border.all(color: C.border2), borderRadius: BorderRadius.circular(10)),
               child: Row(children: [
                 Expanded(
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(10),
                     onTap: busy ? null : () => _useSaved(a),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

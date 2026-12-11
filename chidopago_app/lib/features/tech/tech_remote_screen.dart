@@ -87,10 +87,10 @@ class _TechRemoteScreenState extends State<TechRemoteScreen> {
                         height: 54,
                         child: FilledButton(
                           onPressed: _busy ? null : _send,
-                          style: FilledButton.styleFrom(backgroundColor: C.accent, disabledBackgroundColor: C.accent.withValues(alpha: .35), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                          style: FilledButton.styleFrom(backgroundColor: C.coin, foregroundColor: C.ink, disabledBackgroundColor: C.coin.withValues(alpha: .35), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
                           child: _busy
-                              ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                              : Text('Enviar cobro de \$$_pesos', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
+                              ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: C.ink))
+                              : Text('Enviar cobro de \$$_pesos', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: C.ink)),
                         ),
                       ),
                     ]),

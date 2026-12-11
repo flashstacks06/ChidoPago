@@ -161,6 +161,12 @@ class BleTechLink implements TechLink {
     });
     try {
       await connected.future;
+      // Android arranca con un MTU de 23 bytes y el JSON del Wi-Fi no cabe en una escritura; iOS lo negocia solo.
+      if (Platform.isAndroid) {
+        try {
+          await _ble.requestMtu(deviceId: m.id, mtu: 185);
+        } catch (_) {}
+      }
       QualifiedCharacteristic q(Uuid c) => QualifiedCharacteristic(deviceId: m.id, serviceId: service, characteristicId: c);
       final code = utf8.decode(await _ble.readCharacteristic(q(_vinculo)));
       return _BleSession(_ble, sub, code, q(_wifi), q(_estado), q(_cmd), q(_redes), q(_monedero), q(_pase), q(_info));
@@ -192,15 +198,28 @@ class _BleSession implements TechSession {
   @override
   Future<void> sendWifi(String ssid, String password) async {
     final value = utf8.encode(jsonEncode({'ssid': ssid, 'pass': password}));
-    // Mientras el módulo busca o se conecta al Wi-Fi comparte la antena con el Bluetooth y una escritura puede fallar.
-    for (var i = 0; ; i++) {
+    // En cuanto el módulo empieza a conectarse al Wi-Fi comparte la antena con el Bluetooth: los datos llegan,
+    // pero la confirmación de la escritura se puede perder y aquí se ve como error. Reenviar a ciegas reinicia
+    // el intento de conexión cada vez, así que antes de reenviar se pregunta al módulo si ya está en eso.
+    for (var i = 0; i < 4; i++) {
       try {
         await _ble.writeCharacteristicWithResponse(_wifi, value: value);
         return;
       } catch (_) {
-        if (i >= 2) throw TechException('El módulo no confirmó el Wi-Fi. Si en su pantalla dice "Conectado", ya quedó; si no, vuelve a enviarlo.');
-        await Future<void>.delayed(const Duration(milliseconds: 900));
+        await Future<void>.delayed(Duration(milliseconds: 1500 + i * 500));
+        if (await _alreadyTrying(ssid)) return;
       }
+    }
+    throw TechException('El módulo no confirmó el Wi-Fi. Si en su pantalla dice "Conectado", ya quedó; si no, vuelve a enviarlo.');
+  }
+
+  /// ¿El módulo ya está conectado o conectándose a [ssid]? (el estado se refresca cada segundo en el módulo)
+  Future<bool> _alreadyTrying(String ssid) async {
+    try {
+      final st = TechState.fromJson(_parse(await _ble.readCharacteristic(_estado)));
+      return st.ssid == ssid && (st.wifi == 'conectado' || st.wifi == 'conectando');
+    } catch (_) {
+      return false;
     }
   }
 

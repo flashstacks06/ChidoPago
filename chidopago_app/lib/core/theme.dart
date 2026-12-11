@@ -10,25 +10,45 @@ class C {
 
   static Color get text => _p(0xFF10212E, 0xFFE8EFF4);
   static Color get text2 => _p(0xFF4A5A67, 0xFFA3B4C1);
-  static Color get border => _p(0xFFE3EAF0, 0xFF22343F);
-  static Color get border2 => _p(0xFFD5DEE6, 0xFF30444F);
-  static Color get divider => _p(0xFFEEF2F5, 0xFF1B2B36);
-  static Color get bg => _p(0xFFF4F7FA, 0xFF0B151D);
-  static Color get surface => _p(0xFFFFFFFF, 0xFF132330);
-  static Color get gray => _p(0xFF8796A3, 0xFF7C8D9A);
 
-  /// Azul de la marca: rellenos (botones, tarjeta de Hoy). Igual en claro y oscuro.
+  /// Línea fina entre filas.
+  static Color get border => _p(0xFFD5DEE6, 0xFF223747);
+  static Color get border2 => _p(0xFFB8C6D0, 0xFF35566A);
+  static Color get divider => _p(0xFFD5DEE6, 0xFF223747);
+
+  /// Franja de encabezado de grupo (el día en Pagos).
+  static Color get groupBg => _p(0xFFE1E9EF, 0xFF132535);
+  static Color get bg => _p(0xFFEEF3F6, 0xFF0B1822);
+  static Color get surface => _p(0xFFFFFFFF, 0xFF102130);
+  static Color get gray => _p(0xFF7A8A97, 0xFF7C8D9A);
+
+  /// Azul de la marca (garrafón): rellenos planos.
   static const accent = Color(0xFF0277BD);
+
+  /// Azul del panel de Inicio; en oscuro es más profundo para que el blanco contraste.
+  static Color get panel => _p(0xFF0277BD, 0xFF035C91);
+
+  /// Amarillo moneda (del logo): solo para lo que pide atención.
+  static const coin = Color(0xFFFFC46B);
+  static const ink = Color(0xFF10212E);
 
   /// Azul para texto, íconos y vínculos: en oscuro es más claro para que contraste.
   static Color get link => _p(0xFF0277BD, 0xFF5BBCF2);
-  static Color get accentSoft => _p(0xFFEAF4FB, 0xFF14313F);
-  static Color get chartBar => _p(0xFFCFE6F6, 0xFF24475C);
+  static Color get accentSoft => _p(0xFFE3F0F8, 0xFF14313F);
+  static Color get chartBar => _p(0xFFBFDDF0, 0xFF24475C);
   static Color get ok => _p(0xFF1B7F3B, 0xFF5BD07E);
   static Color get okBg => _p(0xFFE3F4E8, 0xFF12301F);
   static Color get warn => _p(0xFFA04A00, 0xFFF0A35C);
-  static Color get warnBg => _p(0xFFFFF3E3, 0xFF2E2112);
+  static Color get warnBg => _p(0xFFFFF4DC, 0xFF2E2112);
   static Color get warnBorder => _p(0xFFF5C995, 0xFF5A4021);
+
+  // Modo técnico: fondo de taller, siempre oscuro, sin importar el modo del teléfono.
+  static const techBg = Color(0xFF0F1E29);
+  static const techSurface = Color(0xFF17303F);
+  static const techLine = Color(0xFF25404F);
+  static const techText = Color(0xFFE8EFF4);
+  static const techText2 = Color(0xFFA3B4C1);
+  static const techBlue = Color(0xFF5BBCF2);
 }
 
 /// Cifras del mismo ancho: los montos no se corren al cambiar.
@@ -46,22 +66,21 @@ ThemeData buildTheme({bool dark = false}) {
 
 ThemeData _theme(bool dark) {
   final base = dark ? ThemeData.dark() : ThemeData.light();
-  final r14 = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
-  OutlineInputBorder field(Color c, [double w = 1]) => OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c, width: w));
-  const label = TextStyle(fontFamily: 'Inter', fontSize: 15, fontWeight: FontWeight.w700, letterSpacing: -0.1);
+  final r14 = RoundedRectangleBorder(borderRadius: BorderRadius.circular(10));
+  OutlineInputBorder field(Color c, [double w = 1]) => OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: c, width: w));
+  const label = TextStyle(fontFamily: 'Archivo', fontSize: 15, fontWeight: FontWeight.w700, letterSpacing: -0.1);
   return ThemeData(
     useMaterial3: true,
     brightness: dark ? Brightness.dark : Brightness.light,
-    fontFamily: 'Inter',
+    fontFamily: 'Archivo',
     scaffoldBackgroundColor: C.bg,
     canvasColor: C.surface,
-    splashFactory: InkSparkle.splashFactory,
-    colorScheme: ColorScheme.fromSeed(seedColor: C.accent, primary: dark ? C.link : C.accent, brightness: dark ? Brightness.dark : Brightness.light, surface: C.surface),
-    textTheme: base.textTheme.apply(fontFamily: 'Inter', bodyColor: C.text, displayColor: C.text),
+        colorScheme: ColorScheme.fromSeed(seedColor: C.accent, primary: dark ? C.link : C.accent, brightness: dark ? Brightness.dark : Brightness.light, surface: C.surface),
+    textTheme: base.textTheme.apply(fontFamily: 'Archivo', bodyColor: C.text, displayColor: C.text),
     // Botones: misma altura y radio en toda la app.
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size(64, 52),
+        minimumSize: const Size(64, 54),
         backgroundColor: C.accent,
         foregroundColor: Colors.white,
         disabledBackgroundColor: C.border,
@@ -72,7 +91,7 @@ ThemeData _theme(bool dark) {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        minimumSize: const Size(64, 52),
+        minimumSize: const Size(64, 54),
         foregroundColor: C.text,
         disabledForegroundColor: C.gray,
         side: BorderSide(color: C.border2),
@@ -99,15 +118,15 @@ ThemeData _theme(bool dark) {
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: dark ? const Color(0xFFE8EFF4) : const Color(0xFF10212E),
-      contentTextStyle: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: dark ? const Color(0xFF10212E) : Colors.white),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      contentTextStyle: TextStyle(fontFamily: 'Archivo', fontSize: 14, fontWeight: FontWeight.w600, color: dark ? const Color(0xFF10212E) : Colors.white),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: C.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-      titleTextStyle: TextStyle(fontFamily: 'Inter', fontSize: 19, fontWeight: FontWeight.w800, color: C.text),
+      titleTextStyle: TextStyle(fontFamily: 'Archivo', fontSize: 19, fontWeight: FontWeight.w800, color: C.text),
     ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: C.surface,
@@ -126,10 +145,34 @@ ThemeData _theme(bool dark) {
   );
 }
 
-/// Escala de texto: títulos de pantalla, de sección y etiquetas pequeñas.
+/// Escala de texto. Las cifras de dinero van condensadas y pesadas, como un precio pintado en un rótulo.
 class Txt {
-  static TextStyle get title => TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -0.8, height: 1.1, color: C.text);
-  static TextStyle get section => TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -0.2, color: C.text);
-  static TextStyle get eyebrow => TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 0.9, color: C.text2);
-  static TextStyle get body2 => TextStyle(fontSize: 13, color: C.text2, height: 1.35);
+  static TextStyle money(double size, {Color? color, double? ls, double wdth = 75}) => TextStyle(
+        fontSize: size,
+        height: 1.02,
+        fontWeight: FontWeight.w800,
+        fontVariations: [FontVariation('wdth', wdth), const FontVariation('wght', 800)],
+        fontFeatures: tabular,
+        letterSpacing: ls ?? (size > 40 ? -1.2 : -0.3),
+        color: color ?? C.text,
+      );
+
+  /// Título de pantalla de pestaña: condensado, como las cifras.
+  static TextStyle get title => TextStyle(
+        fontSize: 40,
+        height: 1,
+        fontWeight: FontWeight.w800,
+        fontVariations: const [FontVariation('wdth', 75), FontVariation('wght', 800)],
+        letterSpacing: -0.5,
+        color: C.text,
+      );
+  static TextStyle get section => TextStyle(
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+        fontVariations: const [FontVariation('wdth', 90), FontVariation('wght', 700)],
+        letterSpacing: -0.2,
+        color: C.text,
+      );
+  static TextStyle get eyebrow => TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.text2);
+  static TextStyle get body2 => TextStyle(fontSize: 14, color: C.text2, height: 1.4);
 }

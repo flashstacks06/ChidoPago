@@ -178,11 +178,14 @@ class BankAccount {
 }
 
 class Today {
-  const Today({required this.business, required this.businessNumber, required this.total, required this.count, required this.average, required this.toResolve, this.bankStatus = BankStatus.active});
+  const Today({required this.business, required this.businessNumber, required this.total, required this.count, required this.average, required this.toResolve, this.bankStatus = BankStatus.active, this.yesterday = 0, this.best30 = 0});
   final BankStatus bankStatus;
   final String business, businessNumber;
   final double total, average;
   final int count, toResolve;
+
+  /// Lo cobrado ayer y el mejor día de los últimos 30 (el garrafón lleno). 0 si el servidor aún no los manda.
+  final double yesterday, best30;
 
   factory Today.fromJson(Map<String, dynamic> j) => Today(
         business: j['business'] as String,
@@ -191,6 +194,8 @@ class Today {
         count: j['count'] as int,
         average: (j['average'] as num).toDouble(),
         toResolve: j['toResolve'] as int,
+        yesterday: (j['yesterday'] as num?)?.toDouble() ?? 0,
+        best30: (j['best30'] as num?)?.toDouble() ?? 0,
         bankStatus: j['bankStatus'] == null ? BankStatus.active : BankStatus.parse(j['bankStatus'] as String),
       );
 }
@@ -349,4 +354,63 @@ class ManagedModule {
         businessName: j['businessName'] as String?,
         display: DisplaySettings.fromJson(j),
       );
+}
+
+/// Problemas que el dueño puede reportar al pedir una visita.
+const appointmentProblems = {
+  'pago_sin_agua': 'Pagan con CoDi y no da agua',
+  'pantalla': 'La pantalla no enciende',
+  'internet': 'Dice que no hay internet',
+  'otro': 'Otro problema',
+};
+
+/// Visita técnica por un problema de un módulo.
+class Appointment {
+  const Appointment({
+    required this.id,
+    required this.moduleId,
+    required this.moduleName,
+    required this.businessName,
+    required this.problem,
+    required this.windowStart,
+    required this.windowEnd,
+    required this.status,
+    required this.createdAt,
+    this.details = '',
+    this.assignedAt,
+    this.acceptedAt,
+    this.acceptBy,
+    this.techName,
+    this.pendingPayments = 0,
+  });
+  final String id, moduleId, moduleName, businessName, problem, status, details;
+  final DateTime windowStart, windowEnd, createdAt;
+  final DateTime? assignedAt, acceptedAt, acceptBy;
+  final String? techName;
+  final int pendingPayments;
+
+  bool get open => status == 'ASIGNADA' || status == 'ACEPTADA';
+  bool get accepted => status == 'ACEPTADA';
+  String get problemText => appointmentProblems[problem] ?? 'Otro problema';
+
+  factory Appointment.fromJson(Map<String, dynamic> j) {
+    DateTime? d(String k) => j[k] == null ? null : DateTime.parse(j[k] as String);
+    return Appointment(
+      id: j['id'] as String,
+      moduleId: j['moduleId'] as String,
+      moduleName: j['moduleName'] as String,
+      businessName: j['businessName'] as String,
+      problem: j['problem'] as String,
+      details: (j['details'] as String?) ?? '',
+      windowStart: DateTime.parse(j['windowStart'] as String),
+      windowEnd: DateTime.parse(j['windowEnd'] as String),
+      status: j['status'] as String,
+      createdAt: DateTime.parse(j['createdAt'] as String),
+      assignedAt: d('assignedAt'),
+      acceptedAt: d('acceptedAt'),
+      acceptBy: d('acceptBy'),
+      techName: j['techName'] as String?,
+      pendingPayments: (j['pendingPayments'] as num?)?.toInt() ?? 0,
+    );
+  }
 }

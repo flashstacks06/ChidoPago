@@ -33,9 +33,9 @@ void main() {
     expect(find.text('Módulos cerca'), findsOneWidget);
     expect(find.text('Módulos de la red'), findsOneWidget);
     expect(find.text('Purificadora Chida'), findsOneWidget);
-    await t.scrollUntilVisible(find.textContaining('cp-0002 · CP-51907 · sin conexión'), 200, scrollable: find.byType(Scrollable).first);
-    expect(find.textContaining('cp-0002 · CP-51907 · sin conexión'), findsOneWidget);
-    expect(find.text('Cobrado con CoDi'), findsNothing); // pantalla del dueño
+    await t.scrollUntilVisible(find.textContaining('CP-51907 · sin conexión'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.textContaining('CP-51907 · sin conexión'), findsOneWidget);
+    expect(find.text('Cobrado hoy'), findsNothing); // pantalla del dueño
     expect(find.byKey(const ValueKey('nav-Pagos')), findsNothing);
   });
 
@@ -66,7 +66,7 @@ void main() {
 
   testWidgets('un dueño no ve las pantallas de técnico', (t) async {
     await openAs(t, tech: false);
-    expect(find.text('Cobrado con CoDi'), findsOneWidget);
+    expect(find.text('Cobrado hoy'), findsOneWidget);
     expect(find.text('Módulos cerca'), findsNothing);
   });
 
@@ -185,7 +185,8 @@ void main() {
 
   testWidgets('Salir desde el inicio del técnico regresa al Login', (t) async {
     await openAs(t, tech: true);
-    await t.scrollUntilVisible(find.text('Salir'), 200, scrollable: find.byType(Scrollable).first);
+    await t.tap(find.byKey(const ValueKey('nav-Cuenta')));
+    await t.pumpAndSettle();
     await t.tap(find.text('Salir'));
     await t.pumpAndSettle();
     expect(find.widgetWithText(FilledButton, 'Entrar'), findsOneWidget);

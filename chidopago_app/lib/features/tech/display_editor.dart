@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../state/app_state.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import '../../core/logo.dart';
@@ -32,6 +33,8 @@ class DisplayEditor extends StatefulWidget {
 }
 
 class _DisplayEditorState extends State<DisplayEditor> {
+  Color get _bg => (context.getInheritedWidgetOfExactType<AppScope>()?.notifier?.isTech ?? false) ? C.coin : C.accent;
+  Color get _fg => (context.getInheritedWidgetOfExactType<AppScope>()?.notifier?.isTech ?? false) ? C.ink : Colors.white;
   late DisplaySettings _s = widget.initial, _saved = widget.initial;
   late final _tagline = TextEditingController(text: widget.initial.tagline);
   img.Image? _source; // la imagen elegida, para poder invertirla sin volver a abrir la galería
@@ -164,10 +167,10 @@ class _DisplayEditorState extends State<DisplayEditor> {
           height: 54,
           child: FilledButton(
             onPressed: changed && !_busy ? _save : null,
-            style: FilledButton.styleFrom(backgroundColor: C.accent, disabledBackgroundColor: C.accent.withValues(alpha: .35), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+            style: FilledButton.styleFrom(backgroundColor: _bg, foregroundColor: _fg, disabledBackgroundColor: _bg.withValues(alpha: .35), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
             child: _busy
-                ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                : const Text('Enviar pantalla al módulo', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
+                ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: _fg))
+                : Text('Enviar pantalla al módulo', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: _fg)),
           ),
         ),
       ]),

@@ -19,7 +19,7 @@ void main() {
     await tester.enterText(find.byType(TextField).last, 'contrasena1');
     await tester.tap(find.widgetWithText(FilledButton, 'Entrar'));
     await tester.pumpAndSettle();
-    expect(find.text('Cobrado con CoDi'), findsOneWidget);
+    expect(find.text('Cobrado hoy'), findsOneWidget);
     expect(find.text('1 de 2 en línea'), findsOneWidget);
     expect(find.textContaining('Sin conexión'), findsOneWidget);
 
@@ -27,7 +27,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Folio #1240'), findsOneWidget);
 
-    await tester.tap(find.text('Por resolver · 1'));
+    await tester.tap(find.text('Por resolver'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Folio #1240'), findsNothing);
     expect(find.textContaining('Folio #1238'), findsOneWidget);
@@ -42,7 +42,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ChidoPagoApp(state: state));
     await tester.pumpAndSettle();
-    expect(find.text('Cobrado con CoDi'), findsOneWidget);
+    expect(find.text('Cobrado hoy'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('nav-Cuenta')));
     await tester.pumpAndSettle();
@@ -61,7 +61,7 @@ void main() {
     await tester.tap(find.text('Sucursal Centro'));
     await tester.pumpAndSettle();
     expect(find.text('QR fijo de CoDi'), findsOneWidget);
-    await tester.tap(find.text('Ver QR'));
+    await tester.tap(find.text('Ver en grande'));
     await tester.pumpAndSettle();
     expect(find.text('Escanéalo con la app de tu banco (CoDi)'), findsOneWidget);
   });
@@ -78,12 +78,18 @@ void main() {
     await t.tap(find.text('Sucursal Centro').first);
     await t.pumpAndSettle();
 
+    await t.tap(find.text('Ubicación'));
+    await t.pumpAndSettle();
     await t.enterText(find.widgetWithText(TextField, 'Nombre de la ubicación'), 'Junto a la tienda');
     await t.pumpAndSettle();
     await t.tap(find.text('Guardar ubicación'));
     await t.pumpAndSettle();
     expect(repo.locations, [('centro', 'Junto a la tienda')]);
 
+    await t.tapAt(const Offset(10, 10));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Pantalla del módulo'));
+    await t.pumpAndSettle();
     await t.tap(find.bySemanticsLabel('Color #1B7F3B'));
     await t.pumpAndSettle();
     await t.tap(find.text('Enviar pantalla al módulo'));

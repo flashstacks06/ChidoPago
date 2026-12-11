@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../state/app_state.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../data/models.dart';
@@ -27,6 +28,8 @@ class CoinEditor extends StatefulWidget {
 }
 
 class _CoinEditorState extends State<CoinEditor> {
+  Color get _bg => (context.getInheritedWidgetOfExactType<AppScope>()?.notifier?.isTech ?? false) ? C.coin : C.accent;
+  Color get _fg => (context.getInheritedWidgetOfExactType<AppScope>()?.notifier?.isTech ?? false) ? C.ink : Colors.white;
   CoinSettings? _coin, _saved; // lo que se edita / lo que tiene el módulo
   String? _error;
   bool _busy = false, _justSaved = false;
@@ -120,13 +123,14 @@ class _CoinEditorState extends State<CoinEditor> {
             child: FilledButton(
               onPressed: changed && !_busy ? _save : null,
               style: FilledButton.styleFrom(
-                backgroundColor: C.accent,
-                disabledBackgroundColor: C.accent.withValues(alpha: .35),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                backgroundColor: _bg,
+                foregroundColor: _fg,
+                disabledBackgroundColor: _bg.withValues(alpha: .35),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
               child: _busy
-                  ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                  : Text(widget.saveLabel, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
+                  ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: _fg))
+                  : Text(widget.saveLabel, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: _fg)),
             ),
           ),
         ],

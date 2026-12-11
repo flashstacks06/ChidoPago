@@ -61,8 +61,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Pago por resolver'), findsOneWidget);
-    expect(find.text('No se envió crédito'), findsOneWidget);
-    expect(find.text('Ya le di su agua · marcar entregado'), findsOneWidget);
+    expect(find.textContaining('fuera del rango del módulo'), findsOneWidget);
+    expect(find.text('Ya le di su agua'), findsOneWidget);
 
     await tester.tap(find.text('Registrar reembolso por SPEI'));
     await tester.pumpAndSettle();
@@ -94,7 +94,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Folio #1238'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ya le di su agua · marcar entregado'));
+    await tester.tap(find.text('Ya le di su agua'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cancelar'));
     await tester.pumpAndSettle();
