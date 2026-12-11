@@ -1,0 +1,2 @@
+(fp_lib_table (version 7)
+ (lib (name "chidopago")(type "KiCad")(uri "${KIPRJMOD}/chidopago.pretty")(options "")(descr "")))

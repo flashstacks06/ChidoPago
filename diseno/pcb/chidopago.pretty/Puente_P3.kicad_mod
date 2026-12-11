@@ -1,0 +1,89 @@
+(footprint "Puente_P3"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "P3"
+		(at 1.2 4.300001 0)
+		(layer "F.Fab")
+		(uuid "dcd60120-4ef4-492e-99b2-f5aa6d17d77f")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "Puente de alambre"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "e9c08e10-60e9-4f06-871d-388f7c6016a5")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "8c677654-70ce-41bc-9c11-b62205fbf0de")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "4f9d5305-a7d9-45b9-8656-28238c450094")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers yes)
+	(fp_line
+		(start 0 0)
+		(end 0 11)
+		(stroke
+			(width 0.5)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "88de12c4-4639-4f06-b953-cd10c3a7172c")
+	)
+	(pad "1" thru_hole circle
+		(at 0 0)
+		(size 2.4 2.4)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "9331001c-cf1d-4cfe-8cfa-553c66b326b9")
+	)
+	(pad "1" thru_hole circle
+		(at 0 11)
+		(size 2.4 2.4)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "e56124b1-0f0b-4917-ba1d-9f99135ed5cd")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/3d/Puente_P3.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

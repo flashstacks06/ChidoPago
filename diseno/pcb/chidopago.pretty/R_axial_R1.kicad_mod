@@ -1,0 +1,120 @@
+(footprint "R_axial_R1"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "R1"
+		(at 0 5.08 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "636e4520-e736-4082-bd74-ec2acff61b87")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "330"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "700dbfb9-610a-4604-b10a-eda8f78e8e92")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "6678a6bb-30ff-49de-b9b8-9f6764ef9a52")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "82b1e774-f4c2-45d5-8f3c-d34962de7a01")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -1.2 1.88)
+		(end -1.2 8.28)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "0b977cd2-a3fd-4335-82e2-a61b9a76b941")
+	)
+	(fp_line
+		(start -1.2 8.28)
+		(end 1.2 8.28)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "aff4266a-60bd-4632-8211-d7175cb6dcf3")
+	)
+	(fp_line
+		(start 1.2 1.88)
+		(end -1.2 1.88)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "5d106340-5324-41fa-b71f-221dae913d9c")
+	)
+	(fp_line
+		(start 1.2 8.28)
+		(end 1.2 1.88)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "1f514c8e-5340-4da0-af44-fc6884ac3532")
+	)
+	(pad "1" thru_hole circle
+		(at 0 0)
+		(size 2.2 2.2)
+		(drill 0.9)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "1fb13d60-5002-4d6a-8a7c-9d1eb6c05dbb")
+	)
+	(pad "2" thru_hole circle
+		(at 0 10.159999)
+		(size 2.2 2.2)
+		(drill 0.9)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "b99df612-5702-44e1-b920-6146eb5ccee6")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/3d/R_axial_R1.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

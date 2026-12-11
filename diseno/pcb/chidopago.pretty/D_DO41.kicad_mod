@@ -1,0 +1,120 @@
+(footprint "D_DO41"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "D1"
+		(at -5.08 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "209c12ed-bec6-432c-978c-0f61cbb81636")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "1N5819"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "7f740175-f44e-45f6-8d19-bb75b7f580aa")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "11db1cd4-974d-43dc-8c08-ca2d115fe2f3")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "a78c1ec1-c73b-4454-9876-5ec62a7d4507")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -7.68 -1.5)
+		(end -7.68 1.5)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "43a049fd-cef4-4acf-8dd4-dd8a69f02f3b")
+	)
+	(fp_line
+		(start -7.68 1.5)
+		(end -2.48 1.5)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "f33203a0-1747-4634-8b1d-5f4c5f017179")
+	)
+	(fp_line
+		(start -2.48 -1.5)
+		(end -7.68 -1.5)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "5aa86532-b249-419c-89a1-0de0886471a5")
+	)
+	(fp_line
+		(start -2.48 1.5)
+		(end -2.48 -1.5)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "d7834aba-bcb0-45c1-b1c9-524f1523c38e")
+	)
+	(pad "1" thru_hole circle
+		(at 0 0)
+		(size 2.6 2.6)
+		(drill 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "6c7075b9-fea2-4f62-886c-41bc8127d6e1")
+	)
+	(pad "2" thru_hole circle
+		(at -10.16 0)
+		(size 2.6 2.6)
+		(drill 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "28df26e6-1fe7-4b60-bbcc-b9e009f0c505")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/3d/D_DO41.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

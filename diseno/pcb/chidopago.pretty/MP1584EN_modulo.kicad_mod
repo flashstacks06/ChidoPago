@@ -1,0 +1,168 @@
+(footprint "MP1584EN_modulo"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "A1"
+		(at -6.7 -9.3 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "cf012321-7f56-4db0-97a9-6954a1ae74f3")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "MP1584EN a 5 V"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "84ff88c2-5466-48fc-b0db-92fa8b3c54c8")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "296001bf-6a20-41aa-b237-e1aa5f773fe5")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "faf72c76-8a92-400e-a817-bc1abe022123")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -15.2 -20.3)
+		(end -15.2 1.7)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "8972941d-71ee-4801-9059-a1c884f409dc")
+	)
+	(fp_line
+		(start -15.2 1.7)
+		(end 1.8 1.7)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "0182cf6c-5efe-435f-be44-0b5926558470")
+	)
+	(fp_line
+		(start 1.8 -20.3)
+		(end -15.2 -20.3)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "c71cdff2-28f2-45a5-839f-e48ac055d5bc")
+	)
+	(fp_line
+		(start 1.8 1.7)
+		(end 1.8 -20.3)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "41dbde0f-cc13-4df8-a283-7cf352dc3010")
+	)
+	(pad "1" thru_hole circle
+		(at 0 0)
+		(size 2 2)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "2f0f94cf-9e98-4b5e-8793-c066923ef263")
+	)
+	(pad "2" thru_hole circle
+		(at -2.5 0)
+		(size 2 2)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "8de17399-b02a-4aa6-a989-6df7cfdbb76c")
+	)
+	(pad "3" thru_hole circle
+		(at -10.9 0)
+		(size 2 2)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "4df88846-755f-4b3e-9734-edbd675b4163")
+	)
+	(pad "4" thru_hole circle
+		(at -13.4 0)
+		(size 2 2)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "820f4750-0093-4be3-b79c-eac1f870f4c9")
+	)
+	(pad "5" thru_hole circle
+		(at 0 -18.600001)
+		(size 2 2)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "b3307e2b-88e8-42c5-b91e-3708fe558bd3")
+	)
+	(pad "6" thru_hole circle
+		(at -2.5 -18.600001)
+		(size 2 2)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "7c694948-78b1-495e-a7ca-85b2df1ab854")
+	)
+	(pad "7" thru_hole circle
+		(at -10.9 -18.600001)
+		(size 2 2)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "db0c9c8c-f11a-4c16-864a-fe5688047231")
+	)
+	(pad "8" thru_hole circle
+		(at -13.4 -18.600001)
+		(size 2 2)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "4fbdf6aa-41ec-4de8-9770-5df04c808575")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/3d/MP1584EN_modulo.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)
