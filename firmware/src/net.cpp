@@ -184,6 +184,14 @@ void Net::saveWifi(const char* ssid, const char* pass) {
 }
 
 void Net::setWifi(const char* ssid, const char* pass) {
+  // La app puede reenviar lo mismo si no le llegó la confirmación BLE: si ya está conectado o intentándolo con
+  // esos mismos datos, no se reinicia el intento (cada reinicio vuelve a ocupar la antena y retrasa la conexión).
+  Preferences p;
+  p.begin("cp", true);
+  bool same = p.getString("ssid", "") == ssid && p.getString("pass", "") == pass;
+  p.end();
+  wl_status_t st = WiFi.status();
+  if (same && st != WL_NO_SSID_AVAIL && st != WL_CONNECT_FAILED) return;
   saveWifi(ssid, pass);
   WiFi.disconnect();
   WiFi.begin(ssid, pass);
