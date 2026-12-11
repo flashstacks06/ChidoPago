@@ -5,7 +5,9 @@ import type { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
 import { config } from "../config.js";
 import { prisma } from "../payments.js";
-import { getBankAccount, KEY_ACCOUNT } from "../pey.js";
+import { bankReady, NOT_READY, refreshBank } from "../bank.js";
+import { moduleConfigMsg, publishConfig } from "../mqtt.js";
+import { createFixedQr, getBankAccount, KEY_ACCOUNT } from "../pey.js";
 import { createModuleSchema, createModuleWithQr } from "../modules.js";
 
 function validToken(header: string | undefined): boolean {
@@ -25,6 +27,41 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
     if (!r.ok) return reply.code(r.status).send({ error: r.error });
     const { owner: _owner, ...mod } = r.module;
     return reply.code(201).send({ ...mod, configPublished: r.configPublished });
+  });
+
+  // QR nuevo para un módulo que ya existe, en la cuenta que hoy le toca: la de su dueño o, sin dueño, la de ChidoPago.
+  // Sirve al pasar de la cuenta de pruebas a la real: el QR viejo sigue cobrando a la cuenta con la que se creó.
+  // pey no deja borrar QRs: el viejo queda vivo, pero sus pagos ya no se acreditan (ningún módulo tiene ese id).
+  app.post("/modules/:id/qr", async (req, reply) => {
+    const { id } = z.object({ id: z.string().min(1).max(32) }).parse(req.params);
+    const mod = await prisma.module.findUnique({ where: { id }, include: { owner: true } });
+    if (!mod) return reply.code(404).send({ error: "módulo no existe" });
+    let bankAccountId = config.PEY_BANK_ACCOUNT_ID;
+    if (mod.owner) {
+      const owner = await refreshBank(mod.owner, req.log);
+      if (!bankReady(owner)) return reply.code(409).send({ error: NOT_READY });
+      bankAccountId = owner.bankAccountId!;
+    }
+    let qr;
+    try {
+      qr = await createFixedQr(mod.name, bankAccountId);
+    } catch (e) {
+      req.log.error(e, "no se pudo crear el QR en pey");
+      return reply.code(502).send({ error: "no se pudo crear el QR en pey; intenta de nuevo" });
+    }
+    const updated = await prisma.module.update({
+      where: { id },
+      data: { peyQrId: qr.id, qrString: qr.qrString, configVersion: { increment: 1 } },
+    });
+    const configPublished = await publishConfig(updated.id, moduleConfigMsg(updated)).then(
+      () => true,
+      (e) => {
+        req.log.error(e, "no se pudo publicar la config");
+        return false;
+      },
+    );
+    req.log.info({ module: id }, "QR del módulo renovado");
+    return { id, configPublished };
   });
 
   // Asigna a un negocio una cuenta que ya existe en pey. Sin `bankAccountId` usa la de ChidoPago

@@ -30,6 +30,17 @@ curl -X POST localhost:3000/admin/bank-account -H "Authorization: Bearer $ADMIN_
   -H 'content-type: application/json' -d '{"businessNumber":"CP-00000"}'
 ```
 
+## Pasar de la cuenta de pruebas a la real
+pey no tiene un entorno de pruebas aparte: todo va a `api.pey.mx`. Lo que cambia es la cuenta que recibe.
+1. En el portal de pey, sección Desarrollador, liga la API key a la cuenta real (o pon su id en `PEY_BANK_ACCOUNT_ID`).
+   Si creas una llave nueva, cambia `PEY_API_KEY`, vuelve a crear el webhook en esa llave y pon su secreto en `PEY_WEBHOOK_SECRET`.
+2. Cada QR cobra a la cuenta con la que se creó, así que hay que darle uno nuevo a cada módulo (le llega solo por MQTT):
+   ```
+   curl -X POST localhost:3000/admin/modules/cp-0001/qr -H "Authorization: Bearer $ADMIN_TOKEN"
+   ```
+   El QR viejo sigue vivo en pey (no se puede borrar), pero sus pagos ya no se acreditan a ningún módulo.
+3. Prueba con un pago chico a la cuenta real y revisa: Webhook Logs en el portal, `/demo`, pulsos en el módulo y el depósito.
+
 ## Operación
 - Logs: `docker compose logs -f backend mosquitto`.
 - Respaldo: `./scripts/backup.sh` (ponlo en cron). Copia los respaldos fuera del servidor.
