@@ -8,13 +8,13 @@
 
 // ---- Monedero: SR-1213 (unimoneda, 12 V) ----
 // Moneda de muestra de $1 → 1 pulso por peso. Selector del monedero en N.O. (el módulo en NA, en
-// paralelo con el cable blanco) y velocidad en "medium". Los 50 ms son un supuesto para "medium":
-// medir con osciloscopio o analizador y, si no coincide, ajustarlo desde la app del técnico.
+// paralelo con el cable blanco) y velocidad en "medium". Medido con osciloscopio (dic 2026): el pulso
+// en "medium" dura ~40 ms (la etiqueta dice 50 ms), baja de 12 V a 0 V. Se ajusta desde la app del técnico.
 #ifndef PULSES_PER_PESO
 #define PULSES_PER_PESO 1      // pulsos que la máquina cuenta por $1 (moneda de muestra de $1)
 #endif
 #ifndef PULSE_ON_MS
-#define PULSE_ON_MS 50         // ancho del pulso (SR-1213 en "medium")
+#define PULSE_ON_MS 40         // ancho del pulso (SR-1213 en "medium", medido)
 #endif
 #ifndef PULSE_OFF_MS
 #define PULSE_OFF_MS 50        // separación entre pulsos
